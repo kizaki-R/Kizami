@@ -27,10 +27,8 @@ import kotlinx.coroutines.withContext
 /**
  * 常駐前景服務:把 app 釘在背景活著,自己跑同步迴圈。
  *
- * **為什麼非它不可**:
- * WorkManager 在 MIUI 上會被砍,同步很少真的跑,於是 session cookie 不被滾新、
- * 幾週就過期。只要服務活著、迴圈照跑,每次成功同步就把 session 往後滾(見 [CookieRefresh]),
- * cookie 便不會死。
+ * **為什麼非它不可**:WorkManager 在 MIUI 這類系統上會被砍,同步很少真的跑,
+ * 畫面上的數字就一直是舊的。
  *
  * **它自己跑迴圈,不排 WorkManager**:光靠前景服務讓「行程」活著還不夠,
  * WorkManager 的排程本身仍會被 Doze / MIUI 節流。真正可靠的是這裡自己 `delay` + `syncAll`,

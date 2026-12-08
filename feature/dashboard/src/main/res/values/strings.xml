@@ -23,7 +23,7 @@
 
     <string name="dashboard_ring_a11y">%1$s %2$s, %3$d percent used</string>
     <string name="dashboard_ring_a11y_left">%1$s %2$s, %3$d percent left</string>
-    <string name="dashboard_disclaimer">Unofficial app. Not affiliated with any AI provider. Usage figures come from your own credentials and may stop working without notice.</string>
+    <string name="dashboard_disclaimer">Unofficial app, for testing only, with no warranty. Not affiliated with any AI provider. Figures may be wrong or stop updating without notice.</string>
 
     <string name="dashboard_reconnect">Reconnect</string>
     <string name="dashboard_connect">Connect</string>

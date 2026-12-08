@@ -23,7 +23,7 @@
 
     <string name="dashboard_ring_a11y">%1$s %2$s 已使用 %3$d%%</string>
     <string name="dashboard_ring_a11y_left">%1$s %2$s 剩餘 %3$d%%</string>
-    <string name="dashboard_disclaimer">非官方 app,與各 AI 公司無關。用量數據來自你自己的憑證,管道可能隨時失效。</string>
+    <string name="dashboard_disclaimer">非官方 app,僅供測試,不提供保證,與各 AI 公司無關。數字可能有誤,管道也可能隨時失效。</string>
 
     <string name="dashboard_reconnect">重新連接</string>
     <string name="dashboard_connect">連接</string>

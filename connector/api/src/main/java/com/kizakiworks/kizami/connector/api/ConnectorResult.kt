@@ -13,9 +13,7 @@ sealed interface ConnectorResult<out T> {
     /**
      * 憑證過期或被撤銷 → UI 引導重新連接。
      *
-     * [detail] 給 Google 那條路用:那裡沒有 HTTP 狀態碼可查,拒絕的原因只存在
-     * 例外訊息裡([com.kizakiworks.kizami.core.googleauth.GoogleAuth] 的 KDoc 有解釋)。
-     * 其餘三家的「未登入」自己就是完整答案,不需要也不填這欄。
+     * [detail] 是沒有 HTTP 狀態碼可查時的原因原文;「未登入」自己就是完整答案時不填。
      */
     data class AuthExpired(val detail: String? = null) : ConnectorResult<Nothing>
 

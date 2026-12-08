@@ -47,7 +47,6 @@ class GaugeApplication : Application() {
                     GrokConnector(oauthConfig = OAuthProviders.GROK),
                     CodexConnector(oauthConfig = OAuthProviders.CODEX),
                     // Gemini 走 Google Antigravity 的 OAuth client + Bearer 打 Cloud Code。
-                    // WebView 版的 GeminiConnector(與 core:googleauth)目前沒有被引用
                     GeminiOAuthConnector(oauthConfig = OAuthProviders.GEMINI)
                     // 條款不允許的家在這裡濾掉:沒有自動 connector,同步與 token 續期都不會發生
                 ).filterNot { ProviderCatalog.isPolicyBlocked(it.providerId) },
@@ -62,7 +61,7 @@ class GaugeApplication : Application() {
         scope.launch {
             val settings = graph.settings.current()
             SyncScheduler.schedule(this@GaugeApplication, settings.syncInterval, settings.wifiOnly)
-            // 已經連過線且沒關開關,就把常駐前景服務拉起來——那才是 session 不會三週死的關鍵
+            // 已經連過線且沒關開關,就把常駐前景服務拉起來——背景同步靠它才穩定
             // (WorkManager 仍排著當退路,兩者靠 minPollInterval 不會重複打端點)。
             // 還沒設定過的空 app 不起服務,免得一裝好就彈常駐通知
             if (settings.onboarded && settings.keepAliveService) {

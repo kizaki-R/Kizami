@@ -11,7 +11,6 @@
     <string name="onboarding_open_page">開啟官方頁面</string>
     <string name="onboarding_connect">連接</string>
     <string name="onboarding_testing">測試中…</string>
-    <string name="onboarding_use_manual">改用手動記錄</string>
     <string name="onboarding_track_manually">手動記錄</string>
     <string name="onboarding_disconnect">中斷連接</string>
     <string name="onboarding_connected">已連接</string>
@@ -37,8 +36,6 @@
     <string name="onboarding_gemini_instructions">用有 AI Pro / Ultra 方案的 Google 帳號登入。Kizami 會在瀏覽器開 Google 自己的登入頁,登入後直接讀你的額度。不用在 app 裡輸入任何東西,之後也會維持登入。</string>
     <string name="onboarding_gemini_risk">這是借用 Google Antigravity 工具的登入去讀額度,Google 的授權畫面會寫 Antigravity,不是 Kizami。Antigravity 條款明文禁止在第三方軟體使用它的 OAuth 憑證,違反可能停用你的 Antigravity 使用權(可申訴;條款稱不影響其他 Google 服務)。Kizami 只讀額度數字,絕不代發 prompt,憑證只留在這台裝置。是否使用請自行判斷。</string>
     <string name="onboarding_sign_in">登入</string>
-    <string name="onboarding_login_title">登入 %1$s</string>
-    <string name="onboarding_login_loading">載入中…</string>
     <string name="onboarding_login_close">取消</string>
     <string name="onboarding_login_privacy">Kizami 看不到你的密碼——它只接住對方發回來的一次性授權碼,換成 token 存在這台裝置上。</string>
     <string name="onboarding_error_oauth_denied">授權被拒絕或已過期,請重新登入一次。</string>
@@ -55,16 +52,7 @@
     <string name="onboarding_keepalive_title">等待登入完成</string>
     <string name="onboarding_keepalive_channel">登入進行中</string>
     <string name="onboarding_error_no_browser">找不到可以開登入頁的瀏覽器。</string>
-    <string name="onboarding_error_google_denied">Google 沒有把這個帳號的存取權給我們。</string>
     <string name="onboarding_error_port_busy">登入用的通訊埠被其他程式占用,關掉後再試一次。</string>
-    <string name="onboarding_web_sign_in_hint">照平常的方式登入,Kizami 讀到用量就會自動完成連接。</string>
-    <string name="onboarding_web_checking">正在讀取你的用量…</string>
-    <string name="onboarding_web_walking">正在頁面裡尋找用量…</string>
-    <string name="onboarding_web_no_usage">登入了,但這個帳號沒有可讀的用量。</string>
-    <string name="onboarding_web_endpoint_changed">拿到回應但看不懂,這條管道可能已經改版。</string>
-    <string name="onboarding_web_retryable">連不上用量端點,按「重新檢查」再試一次。</string>
-    <string name="onboarding_web_recheck">重新檢查</string>
-    <string name="onboarding_cookie_privacy">只用這個網站自己的 session,而且不會離開這台裝置。</string>
     <string name="onboarding_device_title">輸入這組代碼</string>
     <string name="onboarding_device_body">開啟 %1$s 的頁面並登入,輸入或確認這組代碼。Kizami 會自己接手,你可以隨時切換回來。</string>
     <string name="onboarding_device_open">開啟頁面</string>

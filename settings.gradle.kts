@@ -26,8 +26,6 @@ include(":core:security")
 include(":core:datastore")
 include(":core:database")
 include(":core:oauth")
-include(":core:webfetch")
-include(":core:googleauth")
 include(":core:data")
 
 include(":connector:api")

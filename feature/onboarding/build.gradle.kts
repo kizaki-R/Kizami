@@ -27,8 +27,6 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":connector:api"))
     implementation(project(":core:oauth"))
-    implementation(project(":core:webfetch"))
-    implementation(project(":core:googleauth"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.browser)

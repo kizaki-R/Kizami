@@ -27,7 +27,6 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":connector:api"))
     implementation(project(":core:oauth"))
-    implementation(project(":core:webfetch"))
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)

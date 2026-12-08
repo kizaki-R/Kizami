@@ -11,7 +11,6 @@
     <string name="onboarding_open_page">Open provider page</string>
     <string name="onboarding_connect">Connect</string>
     <string name="onboarding_testing">Testing…</string>
-    <string name="onboarding_use_manual">Track manually</string>
     <string name="onboarding_track_manually">Track manually</string>
     <string name="onboarding_disconnect">Disconnect</string>
     <string name="onboarding_connected">Connected</string>
@@ -37,8 +36,6 @@
     <string name="onboarding_gemini_instructions">Sign in with the Google account that has your AI Pro / Ultra plan. Kizami opens Google\'s own sign-in page in your browser, then reads your quota directly. Nothing is typed into the app, and it stays signed in.</string>
     <string name="onboarding_gemini_risk">This borrows the sign-in of Google\'s Antigravity tool to read your quota; the Google consent screen will say Antigravity, not Kizami. The Antigravity terms explicitly forbid using its OAuth tokens in third-party software, and violating them may suspend your Antigravity access (appealable; the terms say your wider Google account is unaffected). Kizami only reads quota numbers, never sends prompts, and keeps tokens on this device. Use at your own discretion.</string>
     <string name="onboarding_sign_in">Sign in</string>
-    <string name="onboarding_login_title">Sign in to %1$s</string>
-    <string name="onboarding_login_loading">Loading…</string>
     <string name="onboarding_login_close">Cancel</string>
     <string name="onboarding_login_privacy">Kizami never sees your password — it only picks up the one-time authorisation code the provider hands back, and exchanges it for a token stored on this device.</string>
     <string name="onboarding_error_oauth_denied">Authorisation was declined or expired. Try signing in again.</string>
@@ -55,16 +52,7 @@
     <string name="onboarding_keepalive_title">Waiting for sign-in to finish</string>
     <string name="onboarding_keepalive_channel">Sign-in in progress</string>
     <string name="onboarding_error_no_browser">No browser available to open the sign-in page.</string>
-    <string name="onboarding_error_google_denied">Google would not grant access for this account.</string>
     <string name="onboarding_error_port_busy">Another app is holding the sign-in port. Close it and try again.</string>
-    <string name="onboarding_web_sign_in_hint">Sign in normally — Kizami connects once it can read your usage.</string>
-    <string name="onboarding_web_checking">Reading your usage…</string>
-    <string name="onboarding_web_walking">Looking for the usage page…</string>
-    <string name="onboarding_web_no_usage">Signed in, but this account has no usage to read.</string>
-    <string name="onboarding_web_endpoint_changed">Got a reply we could not read — this channel may have changed.</string>
-    <string name="onboarding_web_retryable">Could not reach the usage endpoint. Tap Check again.</string>
-    <string name="onboarding_web_recheck">Check again</string>
-    <string name="onboarding_cookie_privacy">Only this site\'s own session is used, and it never leaves the device.</string>
     <string name="onboarding_device_title">Enter this code</string>
     <string name="onboarding_device_body">Open the %1$s page, sign in, and enter or confirm this code. Kizami picks it up on its own, so you can switch back any time.</string>
     <string name="onboarding_device_open">Open page</string>

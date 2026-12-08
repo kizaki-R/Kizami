@@ -3,8 +3,6 @@ package com.kizakiworks.kizami.sync
 import android.content.Context
 import com.kizakiworks.kizami.connector.api.ConnectorRegistry
 import com.kizakiworks.kizami.connector.api.ConnectorResult
-import com.kizakiworks.kizami.connector.api.OriginBoundConnector
-import com.kizakiworks.kizami.connector.api.OriginFetcher
 import com.kizakiworks.kizami.connector.api.UsageConnector
 import com.kizakiworks.kizami.connector.api.errorKey
 import com.kizakiworks.kizami.core.data.DataGraph
@@ -12,10 +10,8 @@ import com.kizakiworks.kizami.core.data.recordDetectedPlan
 import com.kizakiworks.kizami.core.model.Credentials
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.SourceTier
-import com.kizakiworks.kizami.core.model.UsageSnapshot
 import com.kizakiworks.kizami.core.oauth.OAuthFlow
 import com.kizakiworks.kizami.core.oauth.OAuthResult
-import com.kizakiworks.kizami.core.webfetch.HeadlessOrigin
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.async
@@ -41,22 +37,8 @@ data class SyncReport(val attempted: Int, val succeeded: Int, val skipped: Int, 
 class SyncOrchestrator(
     private val graph: DataGraph,
     private val registry: ConnectorRegistry,
-    private val now: () -> Instant = Instant::now,
-    /**
-     * 需要「在網站頁面內」才抓得到的家(見 [OriginBoundConnector])在背景同步時
-     * 用什麼管道。`:app` 接的是無畫面 WebView;測試傳 null 就退回純 OkHttp 路徑。
-     */
-    private val originFetchers: OriginFetcherProvider? = null
+    private val now: () -> Instant = Instant::now
 ) {
-
-    /**
-     * 依來源開一條同源管道。開不起來(離線、被擋)就把 null 交給 [block]。
-     *
-     * 不是 `fun interface`:方法帶泛型參數,SAM 轉換不支援。
-     */
-    interface OriginFetcherProvider {
-        suspend fun <T> withOrigin(origin: String, block: suspend (OriginFetcher?) -> T): T
-    }
 
     suspend fun syncAll(force: Boolean = false): SyncReport = coroutineScope {
         val settings = graph.settings.current()
@@ -102,7 +84,7 @@ class SyncOrchestrator(
             }
         }
 
-        val result = fetch(connector, credentials ?: Credentials.None)
+        val result = connector.fetchUsage(credentials ?: Credentials.None)
 
         return when (result) {
             is ConnectorResult.Success -> {
@@ -127,17 +109,9 @@ class SyncOrchestrator(
             }
 
             is ConnectorResult.EndpointChanged -> {
-                if (result.detail.startsWith(WALK_MARKER)) {
-                    // 「還在頁面裡找路」不是改版。走訪要靠連續多次輪詢才走得完,
-                    // 而背景同步一次只跑一輪——把它當成端點失效會直接 kill switch,
-                    // 那是一扇單向門:使用者得手動重新連接才救得回來
-                    graph.providerState.recordFailure(provider, "network_error", backoffFor("network_error"), at)
-                    Outcome.Failed("network_error")
-                } else {
-                    // 這條半官方管道大概是改版了,停掉自動同步但保留舊資料與手動路徑
-                    graph.providerState.killSwitch(provider, "endpoint_changed")
-                    Outcome.Failed("endpoint_changed")
-                }
+                // 這條半官方管道大概是改版了,停掉自動同步但保留舊資料與手動路徑
+                graph.providerState.killSwitch(provider, "endpoint_changed")
+                Outcome.Failed("endpoint_changed")
             }
 
             else -> {
@@ -145,33 +119,6 @@ class SyncOrchestrator(
                 graph.providerState.recordFailure(provider, key, backoffFor(key), at)
                 Outcome.Failed(key)
             }
-        }
-    }
-
-    /**
-     * 抓一次用量。
-     *
-     * 先走 connector 自己的路(多半是 OkHttp 帶 cookie),**只在它回報憑證失效、
-     * 而這家又是「必須在頁面內才抓得到」的家**時,才開一個無畫面 WebView 重試一次。
-     *
-     * 為什麼不是一律用 WebView:那是重量級的東西(一個 render process),
-     * 能用 OkHttp 解決的就不該付這個代價。而為什麼非有這條退路不可:
-     * Grok 的 gRPC-Web 根本不可能從 app 外面打,沒有它那家的數字永遠不會更新。
-     */
-    private suspend fun fetch(
-        connector: UsageConnector,
-        credentials: Credentials
-    ): ConnectorResult<List<UsageSnapshot>> {
-        val direct = connector.fetchUsage(credentials)
-        if (direct !is ConnectorResult.AuthExpired) return direct
-
-        val originBound = connector as? OriginBoundConnector ?: return direct
-        val provider = originFetchers ?: return direct
-
-        return provider.withOrigin(originBound.origin) { fetcher ->
-            // 頁面載不起來跟「憑證真的過期了」是兩件事,別把離線說成要重新登入
-            fetcher?.let { originBound.fetchUsageVia(it) }
-                ?: ConnectorResult.NetworkError("could not open ${originBound.origin}")
         }
     }
 
@@ -230,20 +177,11 @@ class SyncOrchestrator(
     companion object {
         private val DEFAULT_RATE_LIMIT_BACKOFF: Duration = Duration.ofMinutes(30)
 
-        /** connector 用這個開頭表示「剛點進下一層,還沒放棄」(見 feature:onboarding 的 WALKING)。 */
-        private const val WALK_MARKER = "OPENED"
-
         fun from(context: Context): SyncOrchestrator {
             val app = context.applicationContext
             return SyncOrchestrator(
                 graph = DataGraph.get(app),
-                registry = ConnectorRegistry.get(),
-                originFetchers = object : OriginFetcherProvider {
-                    override suspend fun <T> withOrigin(
-                        origin: String,
-                        block: suspend (OriginFetcher?) -> T
-                    ): T = HeadlessOrigin.use(app, origin, block)
-                }
+                registry = ConnectorRegistry.get()
             )
         }
     }

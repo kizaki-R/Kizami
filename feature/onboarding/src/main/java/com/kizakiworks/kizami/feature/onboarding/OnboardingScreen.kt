@@ -40,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.kizakiworks.kizami.connector.api.OriginFetcher
 import com.kizakiworks.kizami.core.designsystem.component.BrandDot
 import com.kizakiworks.kizami.core.designsystem.component.GaugeIcons
 import com.kizakiworks.kizami.core.designsystem.component.GaugeSurface
@@ -60,10 +59,6 @@ fun OnboardingScreen(
     onConnect: () -> Unit,
     onStartLogin: () -> Unit,
     onManualCode: (String) -> Unit,
-    onWebFetcherReady: (OriginFetcher?) -> Unit,
-    onWebPageSettled: (String) -> Unit,
-    onGoogleAccount: (String?) -> Unit,
-    onGoogleFailed: (String) -> Unit,
     onTabLaunched: () -> Unit,
     onBrowserUnavailable: () -> Unit,
     onSwitchToPaste: () -> Unit,
@@ -76,8 +71,6 @@ fun OnboardingScreen(
     val context = LocalContext.current
     val brand = ProviderCatalog.brand(state.provider)
 
-    // Box 是為了讓 cookie 登入的全螢幕覆蓋層蓋在內容**同一個 window** 上——
-    // 放進 Dialog 的話 WebView 會黑屏(T-34),細節見 WebLoginOverlay
     Box(modifier.fillMaxSize()) {
         OnboardingContent(
             state = state,
@@ -141,19 +134,6 @@ fun OnboardingScreen(
                     onDismiss = onCancelLogin
                 )
             }
-
-            LoginFlow.GoogleAccount -> GoogleAccountPicker(
-                onResult = onGoogleAccount,
-                onFailed = onGoogleFailed,
-                onUnavailable = onBrowserUnavailable
-            )
-
-            is LoginFlow.WebLogin -> WebLoginOverlay(
-                flow = flow,
-                onFetcherReady = onWebFetcherReady,
-                onPageSettled = onWebPageSettled,
-                onDismiss = onCancelLogin
-            )
         }
     }
 }
@@ -282,7 +262,7 @@ private fun OnboardingContent(
 
         Spacer(Modifier.height(24.dp))
 
-        if (!state.usesLogin) {
+        if (!state.usesOAuth) {
             spec.fields.forEach { field ->
                 CredentialInput(
                     label = fieldLabel(field.labelKey),
@@ -297,8 +277,7 @@ private fun OnboardingContent(
 
         StatusLine(state.status)
 
-        // 對方實際說了什麼。Google 那條路沒有狀態碼可查,被拒的理由只存在例外訊息裡——
-        // 顯示出來,使用者手上才有東西可以回報
+        // 對方實際說了什麼。顯示出來,使用者手上才有東西可以回報
         state.detail?.takeIf { state.status is ConnectStatus.Failed }?.let { detail ->
             Spacer(Modifier.height(8.dp))
             Text(
@@ -315,11 +294,11 @@ private fun OnboardingContent(
                 text = stringResource(
                     when {
                         state.status == ConnectStatus.Testing -> R.string.onboarding_testing
-                        state.usesLogin -> R.string.onboarding_sign_in
+                        state.usesOAuth -> R.string.onboarding_sign_in
                         else -> R.string.onboarding_connect
                     }
                 ),
-                onClick = if (state.usesLogin) onStartLogin else onConnect,
+                onClick = if (state.usesOAuth) onStartLogin else onConnect,
                 enabled = state.canSubmit,
                 icon = GaugeIcons.Link
             )
@@ -512,7 +491,6 @@ private fun errorText(key: String): String = stringResource(
         "oauth_denied" -> R.string.onboarding_error_oauth_denied
         "oauth_changed" -> R.string.onboarding_error_oauth_changed
         "no_browser" -> R.string.onboarding_error_no_browser
-        "google_denied" -> R.string.onboarding_error_google_denied
         "port_busy" -> R.string.onboarding_error_port_busy
         else -> R.string.onboarding_error_generic
     }

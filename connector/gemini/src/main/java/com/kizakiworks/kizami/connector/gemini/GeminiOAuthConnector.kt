@@ -31,10 +31,10 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
- * Gemini —— **Antigravity OAuth + Bearer 打 Cloud Code**(取代 WebView 走訪的 [GeminiConnector])。
+ * Gemini —— **Antigravity OAuth + Bearer 打 Cloud Code**。
  *
  * 規律跟另外三家一樣:騎官方工具的 OAuth client(這家是 Google Antigravity),
- * refresh token 由 `SyncOrchestrator` 自動續,不再需要在 WebView 裡重登 Google。
+ * refresh token 由 `SyncOrchestrator` 自動續。
  *
  * 取數(對照 `robinebers/openusage` 的 Antigravity provider):
  * 1. `loadCodeAssist`(帶 Antigravity 的 client metadata)拿方案名與帳號的 `cloudaicompanionProject`;

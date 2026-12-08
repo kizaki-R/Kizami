@@ -244,12 +244,6 @@ fun GaugeApp(
                                 onConnect = { viewModel.connect { navController.popBackStack() } },
                                 onStartLogin = { viewModel.startLogin { navController.popBackStack() } },
                                 onManualCode = viewModel::onManualCode,
-                                onWebFetcherReady = viewModel::onWebFetcherReady,
-                                onWebPageSettled = viewModel::onWebPageSettled,
-                                onGoogleAccount = { email ->
-                                    viewModel.onGoogleAccountChosen(email) { navController.popBackStack() }
-                                },
-                                onGoogleFailed = viewModel::onGoogleFailed,
                                 onTabLaunched = viewModel::markTabLaunched,
                                 onBrowserUnavailable = viewModel::onBrowserUnavailable,
                                 onSwitchToPaste = viewModel::switchToPasteMode,

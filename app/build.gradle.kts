@@ -77,7 +77,6 @@ dependencies {
     implementation(project(":connector:grok"))
     implementation(project(":connector:codex"))
     implementation(project(":connector:gemini"))
-    implementation(project(":core:googleauth"))
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:cost"))
     implementation(project(":feature:detail"))

@@ -1,53 +1,68 @@
 # Kizami
 
-**一眼看完所有 AI 訂閱還剩多少。**
+**See how much is left on your AI subscriptions, in one glance.**
 
-名字取自「刻み」—— 量表上的刻度;`時を刻む` 也扣到那些重置倒數。
+[繁體中文](README.zh-TW.md)
 
-原生 Android(Kotlin / Compose)。
-`applicationId` = `com.kizakiworks.kizami`。
+Kizami is a native Android app (Kotlin / Jetpack Compose) that reads the usage limits of your own
+AI subscriptions and puts them on one dashboard. The name comes from 刻み, the tick marks on a gauge.
 
----
+> [!WARNING]
+> **For testing and personal research only. No warranty. Use at your own risk.**
+> See the [disclaimer](#disclaimer) before you sign in with any account.
 
-## 它做什麼
+## Providers
 
-各家 AI 訂閱,一張儀表板:
-
-| Provider | 拿得到什麼 | 怎麼拿 |
+| Provider | What you get | Sign-in used |
 |---|---|---|
-| **Claude** | 5 小時窗口、週限額、分項、方案等級 | Claude Code 的 OAuth |
-| **ChatGPT (Codex)** | 5 小時 / 週窗口、方案等級、credits 餘額 | Codex CLI 的 OAuth |
-| **Grok** | 週限額、重置時刻 | Grok Build 的 OAuth |
-| **Antigravity** | 目前停用 | Google 條款不允許第三方 app 使用其登入 |
+| **Claude** | 5-hour window, weekly limits, per-category breakdown, plan | Claude Code OAuth |
+| **ChatGPT (Codex)** | 5-hour and weekly windows, plan, credit balance | Codex CLI OAuth |
+| **Grok** | Weekly limit and reset time | Grok Build OAuth |
+| **Antigravity** | Disabled | Google's terms do not allow third-party apps to use its sign-in |
 
-加上:訂閱月費總覽與扣款日提醒、用量歷史圖、80/95% 通知、四種尺寸的 widget、
-匯出/匯入(**憑證絕不包含**)。
+## Features
 
-## 它刻意不做什麼
+- Monthly subscription cost overview with billing-day reminders
+- Usage history charts
+- Notifications at 80% and 95%
+- Home screen widgets in four sizes
+- Export and import (credentials are never included)
 
-- **絕不代發任何 prompt。** 只讀用量數字。
-- **沒有後端。** 憑證用 Android Keystore 加密後只留在這台裝置,不上傳、不寫進任何 log。
-- **不猜數字。** 端點改版或讀不到時,它會直說「這條管道可能已失效」,
-  而不是顯示一個看起來合理的錯誤數字。
+## What it deliberately does not do
 
-## 誠實的部分
+- **It never sends a prompt for you.** It only reads usage numbers.
+- **It has no backend.** Credentials are encrypted with Android Keystore, stay on the device and are
+  never logged.
+- **It does not guess.** If an endpoint changes or cannot be read, the app says so instead of showing
+  a plausible but wrong number.
 
-這四家**沒有一家提供官方的用量查詢 API**。所有數字都來自各家網頁自己在用的內部路由,
-用的是你自己的登入。所以:
+## Disclaimer
 
-- 對方隨時可以改掉或擋掉,那時該家會停止更新並顯示失效標記
-- 這踩在各家服務條款的灰色地帶(Anthropic 2026-02 政策、xAI AUP),
-  連接頁對每一家都有明確的風險揭露,是否使用請自行判斷
+- Kizami is **unofficial**. It is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI,
+  xAI, Google or any other provider. All trademarks belong to their owners.
+- None of these providers offers a public API for subscription usage. Kizami signs in with the OAuth
+  client of each provider's own command-line tool and calls the usage endpoint that tool calls. These
+  endpoints are undocumented and can change or be blocked at any time.
+- **Doing this may violate a provider's terms of service.** Anthropic, for example, does not allow
+  third-party apps to use its subscription sign-in. Your account could be restricted or suspended.
+- The software is provided **"as is", without warranties or conditions of any kind**. The authors are
+  not liable for account suspension, data loss, charges or any other damage. The figures shown may be
+  wrong or out of date; check the provider's own page before relying on them.
 
-## 開發
+## Build from source
+
+There are no published releases. You need JDK 17 or newer and the Android SDK (Android 8.0 or newer to
+run; check `gradle/libs.versions.toml` for the exact SDK levels).
 
 ```bash
-./gradlew ktlintFormat                 # 先格式化
-./gradlew test ktlintCheck detekt      # 296 個單元測試 + 靜態檢查
-./gradlew :app:assembleRelease         # → app/build/outputs/apk/release/app-release.apk
+./gradlew test ktlintCheck detekt      # unit tests and static checks
+./gradlew :app:assembleRelease         # app/build/outputs/apk/release/
 ```
 
-APK 約 3.1 MB(已 minify)。
+Release signing is read from the environment variables `KIZAMI_KEYSTORE_PATH`,
+`KIZAMI_KEYSTORE_PASSWORD`, `KIZAMI_KEY_ALIAS` and `KIZAMI_KEY_PASSWORD`. Without them the output is
+`app-release-unsigned.apk`; use `./gradlew :app:assembleDebug` for an installable test build.
 
-正式簽章從環境變數讀取:`KIZAMI_KEYSTORE_PATH`、`KIZAMI_KEYSTORE_PASSWORD`、`KIZAMI_KEY_ALIAS`、
-`KIZAMI_KEY_PASSWORD`。沒有設定時輸出 `app-release-unsigned.apk`。
+## License
+
+[Apache License 2.0](LICENSE). Third-party components are listed in [NOTICE](NOTICE).

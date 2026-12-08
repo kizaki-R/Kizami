@@ -47,7 +47,7 @@
 
     <string name="settings_pricing_data">Pricing data</string>
     <string name="settings_pricing_data_hint">Bundled reference prices, collected %1$s. Verify before trusting the numbers.</string>
-    <string name="settings_disclaimer">Kizami is an unofficial, independent app. It only reads usage with credentials you provide, never sends prompts on your behalf, and is not affiliated with or endorsed by any AI provider.</string>
+    <string name="settings_disclaimer">Kizami is an unofficial, independent app for testing and personal research, provided as is with no warranty. It only reads usage with credentials you provide and never sends prompts for you. It is not affiliated with or endorsed by any AI provider. Using it may violate a provider\'s terms and put your account at risk; you use it at your own risk.</string>
     <string name="settings_notify_reset">Tell me when it resets</string>
     <string name="settings_notify_reset_hint">Only for windows you were already warned about</string>
     <string name="settings_notify_billing">Renewal day</string>

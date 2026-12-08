@@ -1,0 +1,30 @@
+Kizami
+Copyright 2026 kizaki-R / Kizaki Works (https://github.com/kizaki-R)
+Repository: https://github.com/kizaki-R/Kizami
+
+This product includes original design and source code developed by
+kizaki-R (Kizaki Works) for Kizami.
+
+In accordance with Section 4(d) of the Apache License, Version 2.0, any derivative
+work or fork must retain this NOTICE file and preserve attribution to the original
+Kizami project and author (kizaki-R / Kizaki Works).
+
+Third-Party Notices and Attribution
+===================================
+
+1. LiquidGlassTabBar-Android (liquidglass/)
+   - Copyright 2026 kizaki-R
+   - Includes parts adapted from AndroidLiquidGlass, Copyright 2025 Kyant
+     (https://github.com/Kyant0/AndroidLiquidGlass)
+   - License: Apache License 2.0 (liquidglass/LICENSE, liquidglass/NOTICE)
+
+2. Manrope (font)
+   - License: SIL Open Font License 1.1 (docs/licenses/Manrope-OFL.txt)
+
+3. Kotlin, kotlinx libraries, AndroidX, Jetpack Compose and OkHttp
+   - License: Apache License 2.0
+
+Trademark Notice:
+"Claude", "ChatGPT", "Codex", "Grok", "Gemini", "Antigravity" and "Android" are
+trademarks of their respective owners. Kizami is an independent project and is not
+affiliated with, endorsed by or sponsored by any of them.

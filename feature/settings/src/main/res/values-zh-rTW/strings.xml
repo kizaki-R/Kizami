@@ -47,7 +47,7 @@
 
     <string name="settings_pricing_data">定價資料</string>
     <string name="settings_pricing_data_hint">內建參考價,蒐集於 %1$s。實際數字請自行核對。</string>
-    <string name="settings_disclaimer">Kizami 是非官方的獨立 app。只用你提供的憑證做唯讀用量查詢,絕不代替你發送任何請求,與各 AI 公司無關,也未獲其背書。</string>
+    <string name="settings_disclaimer">Kizami 是非官方的獨立 app,僅供測試與個人研究,依現狀提供,不附任何保證。只用你提供的憑證做唯讀用量查詢,絕不代替你發送 prompt;與各 AI 公司無關,也未獲其背書。使用本 app 可能違反服務商條款並影響你的帳號,風險由你自行承擔。</string>
     <string name="settings_notify_reset">重置時通知我</string>
     <string name="settings_notify_reset_hint">只通知先前警告過的那些窗口</string>
     <string name="settings_notify_billing">扣款日</string>
