@@ -1,0 +1,27 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+max_line_length = 140
+
+# ktlint 的 android_studio 風格,再關掉三條跟 Compose 天生打架的規則:
+#
+# function-naming            @Composable 函式照官方慣例是大寫開頭
+# multiline-expression-wrapping  會把 `modifier = Modifier.foo()` 硬拆成三行,Compose 寫法整片變醜
+# function-signature         會把單行的 body expression 拆掉,對 UI 函式沒有好處
+ktlint_code_style = android_studio
+ktlint_function_naming_ignore_when_annotated_with = Composable
+ktlint_standard_multiline-expression-wrapping = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_function-expression-body = disabled
+
+[*.{xml,json,yml,yaml}]
+indent_style = space
+indent_size = 4

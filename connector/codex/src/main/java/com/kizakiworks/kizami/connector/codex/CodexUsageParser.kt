@@ -1,0 +1,151 @@
+package com.kizakiworks.kizami.connector.codex
+
+import com.kizakiworks.kizami.core.model.DataSource
+import com.kizakiworks.kizami.core.model.ProviderId
+import com.kizakiworks.kizami.core.model.UsageSnapshot
+import com.kizakiworks.kizami.core.model.UsageUnit
+import com.kizakiworks.kizami.core.model.WindowType
+import java.time.Instant
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * `GET https://chatgpt.com/backend-api/wham/usage` 的回應解析(Codex CLI 的用量端點)。
+ *
+ * 這個端點**只涵蓋 Codex**,不含網頁版 ChatGPT 聊天的用量——網頁版沒有任何端點,
+ * 那部分走手動計數。所以這張卡代表的是「Codex 額度」而不是「ChatGPT 全部額度」。
+ *
+ * 實機驗證過的形狀是 `rate_limit`(單數)底下掛 `primary_window` / `secondary_window`;
+ * 舊的 `rate_limits` / `primary` / `secondary` 一併留著,因為我們不知道哪個帳號、哪個日期
+ * 會回哪一種,而同時讀兩種不花任何代價。
+ *
+ * 兩個窗口誰是 5 小時、誰是週限,只要回應帶了窗口長度就以長度為準——欄位名曾經對調過,
+ * 長度不會騙人。
+ */
+object CodexUsageParser {
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /** 每個窗口的別名與「連長度都沒給時」的歸類。順序即優先序,新名字排前面。 */
+    private val windowSlots = listOf(
+        WindowSlot(listOf("primary_window", "primary"), WindowType.FIVE_HOUR),
+        WindowSlot(listOf("secondary_window", "secondary"), WindowType.WEEKLY)
+    )
+
+    private data class WindowSlot(val keys: List<String>, val fallback: WindowType)
+
+    fun parse(body: String, fetchedAt: Instant): List<UsageSnapshot>? {
+        val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return null
+        val container = root.obj("rate_limit") ?: root.obj("rate_limits") ?: root
+        val plan = prettyPlanName(root.planType())
+
+        val windows = windowSlots.mapNotNull { slot ->
+            val window = slot.keys.firstNotNullOfOrNull { container.obj(it) } ?: return@mapNotNull null
+            val percent = window.percent() ?: return@mapNotNull null
+
+            UsageSnapshot(
+                provider = ProviderId.CHATGPT,
+                windowType = window.windowType(slot.fallback),
+                utilizationPct = percent.toFloat().coerceIn(0f, 100f),
+                unit = UsageUnit.PERCENT,
+                resetsAt = window.resetsAt(fetchedAt),
+                fetchedAt = fetchedAt,
+                source = DataSource.AUTO,
+                planName = plan
+            )
+        }
+
+        return (windows + listOfNotNull(root.balance(fetchedAt, plan))).ifEmpty { null }
+    }
+
+    /**
+     * `plan_type` 就掛在 payload 根上,以前刻意跳過是因為 [UsageSnapshot] 沒有地方放。
+     *
+     * 這裡跟 Claude 不一樣,是直接蓋在 snapshot 上而不是另外回一個 `Parsed`:Claude 的
+     * `subscriptionType` 早就有呼叫端在讀,這邊沒有——為了一個欄位多包一層回傳型別,
+     * 只會讓 connector 那條路多一次拆包。
+     */
+    private fun JsonObject.planType(): String? = text("plan_type") ?: text("planType") ?: text("plan")
+
+    /**
+     * `plus` → `Plus`。刻意只做「每個字首大寫」而不是像 Claude 那樣列舉已知方案:
+     * 這個端點的方案字串我們只實機看過 `plus`,寫死一張表只會讓沒見過的等級變成 null,
+     * 而原樣顯示一個對得上官網的字比沒有方案名有用。
+     */
+    internal fun prettyPlanName(planType: String?): String? = planType
+        ?.split('_', ' ')
+        ?.filter { it.isNotBlank() }
+        ?.takeIf { it.isNotEmpty() }
+        ?.joinToString(" ") { word -> word.lowercase().replaceFirstChar { it.uppercase() } }
+
+    /**
+     * `credits.balance` 是儲值餘額,跟限流窗口是兩回事,所以它自成一張 BALANCE 卡而不是塞進窗口裡。
+     * 沒儲值的帳號根本不會有 `credits`,那是「沒有這張卡」,不是解析失敗。
+     */
+    private fun JsonObject.balance(fetchedAt: Instant, plan: String?): UsageSnapshot? {
+        val credits = obj("credits") ?: return null
+        val amount = credits.num("balance") ?: return null
+
+        return UsageSnapshot(
+            provider = ProviderId.CHATGPT,
+            windowType = WindowType.BALANCE,
+            remaining = amount,
+            unit = UsageUnit.CURRENCY,
+            currency = credits.text("currency") ?: "USD",
+            fetchedAt = fetchedAt,
+            source = DataSource.AUTO,
+            planName = plan
+        )
+    }
+
+    /**
+     * `used_percent` 已確認就是 0..100,所以**不能**對它套「小於 1 就是比例」的猜測——
+     * 用掉 0.4% 的人會被畫成 40%。其餘別名沒有實機佐證,兩種刻度都繼續吃。
+     */
+    private fun JsonObject.percent(): Double? {
+        num("used_percent")?.let { return it }
+        num("usage_percent", "percent", "utilization")?.let {
+            return if (it in 0.0..1.0) it * 100 else it
+        }
+        val used = num("used", "used_requests")
+        val limit = num("limit", "total", "max_requests")
+        return if (used != null && limit != null && limit > 0) used / limit * 100 else null
+    }
+
+    /** 用窗口長度分類:≤ 12 小時算 5 小時窗口,更長的算週限。沒給長度時才退回欄位名的推測。 */
+    private fun JsonObject.windowType(fallback: WindowType): WindowType {
+        val minutes = num("window_minutes", "window_size_minutes")
+            ?: num("window_seconds", "window_size_seconds")?.div(60)
+        return when {
+            minutes == null -> fallback
+            minutes <= 12 * 60 -> WindowType.FIVE_HOUR
+            minutes <= 40 * 24 * 60 -> WindowType.WEEKLY
+            else -> WindowType.MONTHLY
+        }
+    }
+
+    /** `reset_at` 是 epoch **秒**;秒與毫秒用量級分辨,ISO 字串再兜一層。 */
+    private fun JsonObject.resetsAt(now: Instant): Instant? {
+        num("resets_in_seconds", "reset_after_seconds", "seconds_until_reset")?.let {
+            return now.plusSeconds(it.toLong())
+        }
+        num("reset_at", "resets_at")?.let {
+            val v = it.toLong()
+            return if (v > 100_000_000_000L) Instant.ofEpochMilli(v) else Instant.ofEpochSecond(v)
+        }
+        val raw = text("reset_at") ?: text("resets_at") ?: return null
+        return runCatching { Instant.parse(raw) }.getOrNull()
+    }
+
+    private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+
+    private fun JsonObject.num(vararg keys: String): Double? =
+        keys.firstNotNullOfOrNull { k -> runCatching { this[k]?.jsonPrimitive?.doubleOrNull }.getOrNull() }
+
+    private fun JsonObject.text(key: String): String? =
+        (this[key] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() && it != "null" }
+}

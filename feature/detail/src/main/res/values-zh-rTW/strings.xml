@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_back">返回</string>
+    <string name="detail_refresh">重新整理</string>
+    <string name="detail_no_data">還沒有任何用量紀錄。</string>
+    <string name="detail_no_primary">已連接,但對方沒回主要額度。有拿到的列在下面。</string>
+    <string name="detail_history">歷史</string>
+    <string name="detail_history_empty">資料點還不夠——同步個幾次之後線就出來了。</string>
+    <string name="detail_history_points">%1$d 筆快照</string>
+    <string name="detail_windows">窗口</string>
+    <string name="detail_open_official">官方用量頁</string>
+    <string name="detail_connect">設定自動連接</string>
+    <string name="detail_manage_connection">管理連接</string>
+    <string name="detail_counter">訊息計數器</string>
+    <string name="detail_counter_messages">則 · 本窗口</string>
+    <string name="detail_counter_bump">+1</string>
+    <string name="detail_counter_undo">退一則</string>
+    <string name="detail_counter_reset">重新開始</string>
+    <string name="detail_counter_idle">按下第一則之後開始計時</string>
+    <string name="detail_counter_unofficial">非官方上限</string>
+    <string name="detail_range_day">24 小時</string>
+    <string name="detail_range_week">7 天</string>
+    <string name="detail_range_month">30 天</string>
+    <string name="detail_axis_day_ago">24 小時前</string>
+    <string name="detail_axis_week_ago">7 天前</string>
+    <string name="detail_axis_month_ago">30 天前</string>
+    <string name="detail_axis_now">現在</string>
+    <!-- 資料不足時,左端軸標改講實際涵蓋的年齡,不再硬寫「7 天前」(那會是假的) -->
+    <string name="detail_axis_days_ago">%1$d 天前</string>
+    <string name="detail_axis_hours_ago">%1$d 小時前</string>
+    <string name="detail_span_days">%1$d 天</string>
+    <string name="detail_span_hours">%1$d 小時</string>
+    <string name="detail_history_partial">目前只有 %1$s 的紀錄,已全部顯示。</string>
+    <!-- 歷史線目前畫的窗口:%1$s 窗口名(例如「每週」) -->
+    <string name="detail_history_window">目前畫的是:%1$s</string>
+
+    <!-- Gemini 額度池:名稱照 Antigravity 自己的畫面,方便並排對照 -->
+    <string name="detail_pool_gemini">Gemini 模型</string>
+    <string name="detail_pool_claude_gpt">Claude 與 GPT 模型</string>
+    <string name="detail_pool_five_hour">5 小時</string>
+    <string name="detail_pool_weekly">每週</string>
+    <string name="detail_pool_remaining">剩 %1$d%%</string>
+    <string name="detail_pool_used">已用 %1$d%%</string>
+    <!-- 詳情大環的讀屏描述:%1$s 窗口名(例如「5 小時」) -->
+    <string name="detail_ring_a11y_used">%1$s 已使用 %2$d%%</string>
+    <string name="detail_ring_a11y_left">%1$s 剩餘 %2$d%%</string>
+
+    <!-- 診斷區塊(只在記憶體;給擁有者對照 Antigravity 畫面用) -->
+    <string name="detail_diag_title">額度診斷</string>
+    <string name="detail_diag_show">展開</string>
+    <string name="detail_diag_hide">收合</string>
+    <string name="detail_diag_hint">解析器從回應裡讀到的原始數字,用來對照 Antigravity 自己的畫面。只存在記憶體,不含任何帳號資訊。</string>
+    <string name="detail_diag_empty">尚無診斷資料——點右上角重新整理。</string>
+    <string name="detail_diag_no_buckets">這份回應裡沒有任何 bucket。</string>
+    <string name="detail_diag_fetched">抓取時間:%1$s</string>
+    <string name="detail_diag_hosts">回應來源:%1$s</string>
+    <string name="detail_diag_stored">畫面採用</string>
+    <string name="detail_diag_not_stored">未採用</string>
+    <string name="detail_diag_group">群組:%1$s</string>
+    <string name="detail_diag_bucket_name">Bucket 名稱:%1$s</string>
+    <string name="detail_diag_window">window:%1$s</string>
+    <string name="detail_diag_fraction">remainingFraction(原值):%1$s</string>
+    <string name="detail_diag_used">已用(存入值):%1$s%%</string>
+    <string name="detail_diag_reset">resetTime(原值):%1$s</string>
+    <string name="detail_diag_host">Host:%1$s</string>
+    <string name="detail_diag_shape_title">回應結構</string>
+    <string name="detail_diag_shape_counts">groups:%1$d・丟棄的非物件:%2$d・buckets 非陣列:%3$d</string>
+    <string name="detail_diag_shape_group">%1$s・buckets:%2$d・key:%3$s</string>
+    <string name="detail_diag_shape_root_keys">根層欄位:%1$s</string>
+    <string name="detail_diag_shape_response_keys">response 欄位:%1$s</string>
+    <string name="detail_diag_shape_skeleton">骨架(值換成型別,只保留額度欄位與官方說明文字的原值)</string>
+    <string name="detail_diag_no_gemini_pool">本次回應沒有 Gemini 模型池。</string>
+    <string name="detail_blocked_title">暫停使用:Google 官方條款不允許</string>
+    <string name="detail_blocked_body">Antigravity 服務條款第 6 條禁止在第三方軟體使用它的登入憑證,Kizami 已停止抓取。這支手機上先前的登入沒有刪除,但不會再使用;要刪除請到「設定」點 Antigravity。</string>
+    <string name="detail_blocked_terms">看 Google 官方條款</string>
+</resources>

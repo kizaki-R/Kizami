@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kizami 自適應圖示前景(Blade × Neon kit)。路徑 = brand/svg/icon-flat-white.svg 的母版幾何,108dp 畫布,關鍵圖形在中央 66dp 安全圓內。只有填色/描邊,沒有漸層與模糊。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 整組平移 (2.35, 0.84):母版圖形的實心外框(不含光暈)中心在 (52.15, 53.16),數學置中是 (1.85, 0.84);X 刻意多右移 0.5 單位(約 1 個實機像素),因為實機量到左 20 / 右 21,視覺上右側縫隙也較大。背景層的光暈整組用同樣的數字平移,兩邊要一起改。 -->
+    <group android:translateX="2.35" android:translateY="0.84">
+    <path android:name="body" android:fillColor="#FFFFFF"
+        android:pathData="M34.2 76.8 A28 28 0 0 1 67.75 32.61 L56.02 43.55 L55.48 43.27 L54.92 43.02 L54.34 42.79 L53.74 42.58 L53.13 42.4 L52.5 42.24 L51.86 42.12 L51.2 42.02 L50.53 41.95 L49.85 41.92 L49.17 41.91 L48.47 41.94 L47.77 42 L47.07 42.09 L46.36 42.22 L45.65 42.38 L44.94 42.57 L44.24 42.8 L43.53 43.06 L42.84 43.36 L42.15 43.69 L41.47 44.06 L40.8 44.46 L40.14 44.9 L39.5 45.37 L38.87 45.87 L38.27 46.41 L37.68 46.97 L37.11 47.57 L36.56 48.2 L36.04 48.86 L35.54 49.55 L35.08 50.26 L34.64 51 L34.23 51.77 L33.85 52.56 L33.5 53.38 L33.19 54.21 L32.92 55.07 L32.68 55.94 L32.48 56.83 L32.32 57.73 L32.2 58.65 L32.11 59.58 L32.07 60.52 L32.08 61.46 L32.12 62.41 L32.21 63.37 L32.34 64.32 L32.52 65.28 L32.74 66.23 L33 67.18 L33.31 68.12 L33.67 69.05 L34.06 69.96 L34.51 70.87 L35 71.75 L35.53 72.61 L36.11 73.45 L36.75 74.25 A1.8 1.8 0 0 1 34.2 76.8 Z"/>
+    <path android:name="slice" android:fillColor="#FFD27A"
+        android:pathData="M70.07 34.07 A28 28 0 0 1 75.59 39.17 L65.02 49.04 A13.6 13.6 0 0 0 59.03 44.37 Z"/>
+    <path android:name="track" android:strokeColor="#FFFFFF" android:strokeWidth="4.6"
+        android:strokeLineCap="round" android:strokeAlpha="0.45"
+        android:pathData="M74.46 48.9 A22 22 0 0 1 69.56 72.56"/>
+    </group>
+</vector>

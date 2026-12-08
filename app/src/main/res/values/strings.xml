@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kizami</string>
+    <string name="tab_dashboard">Usage</string>
+    <string name="tab_cost">Cost</string>
+    <string name="tab_settings">Settings</string>
+    <string name="detail_pager_group">Page %1$d of %2$d</string>
+    <string name="detail_pager_go_to">Go to %1$s</string>
+</resources>

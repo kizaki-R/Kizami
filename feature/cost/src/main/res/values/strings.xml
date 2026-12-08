@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cost_title">Cost</string>
+    <string name="cost_total_label">Monthly spend</string>
+    <string name="cost_per_month">/ month</string>
+    <string name="cost_active_count">%1$d active subscriptions</string>
+
+    <string name="cost_section_plans">Plans</string>
+    <string name="cost_no_plan">Not subscribed</string>
+    <string name="cost_plan_expand">Show plans</string>
+    <string name="cost_price_label">Monthly price</string>
+
+    <string name="cost_pricing_note">Prices bundled with the app, collected %1$s. Verify before making decisions.</string>
+    <string name="cost_billing_day">Renews on</string>
+    <string name="cost_billing_day_set">Set a day</string>
+    <string name="cost_billing_day_value">day %1$d</string>
+    <string name="cost_billing_day_clear">Clear</string>
+    <string name="cost_billing_day_monthly">day %1$d monthly</string>
+    <string name="cost_billing_day_earlier">One day earlier</string>
+    <string name="cost_billing_day_later">One day later</string>
+</resources>

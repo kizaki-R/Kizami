@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 放在 designsystem 而不是 app:widget 的設定頁也要用同一個主題,
+     而 widget 模組看不到 app 模組的資源。 -->
+<resources>
+    <color name="gauge_bg_base">#07080C</color>
+
+    <!-- ⚠ values-v31/themes.xml 有一份同名的完整複本(多了 Android 12 啟動畫面),改這裡的項目要一起改那份。 -->
+    <style name="Theme.Gauge" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/gauge_bg_base</item>
+    </style>
+</resources>

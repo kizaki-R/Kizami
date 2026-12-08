@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_back">Back</string>
+    <string name="detail_refresh">Refresh</string>
+    <string name="detail_no_data">No usage recorded yet.</string>
+    <string name="detail_no_primary">Connected, but the main quota was not returned. What did come back is listed below.</string>
+    <string name="detail_history">History</string>
+    <string name="detail_history_empty">Not enough points yet — the line appears after a couple of syncs.</string>
+    <string name="detail_history_points">%1$d snapshots</string>
+    <string name="detail_windows">Windows</string>
+    <string name="detail_open_official">Official usage page</string>
+    <string name="detail_connect">Connect automatically</string>
+    <string name="detail_manage_connection">Manage connection</string>
+    <string name="detail_counter">Message counter</string>
+    <string name="detail_counter_messages">messages this window</string>
+    <string name="detail_counter_bump">+1</string>
+    <string name="detail_counter_undo">Undo</string>
+    <string name="detail_counter_reset">Start over</string>
+    <string name="detail_counter_idle">Counting starts with your first message</string>
+    <string name="detail_counter_unofficial">Unofficial cap</string>
+    <string name="detail_range_day">24 hours</string>
+    <string name="detail_range_week">7 days</string>
+    <string name="detail_range_month">30 days</string>
+    <string name="detail_axis_day_ago">24 hours ago</string>
+    <string name="detail_axis_week_ago">7 days ago</string>
+    <string name="detail_axis_month_ago">30 days ago</string>
+    <string name="detail_axis_now">Now</string>
+    <!-- 資料不足時,左端軸標改講實際涵蓋的年齡,不再硬寫「7 天前」(那會是假的) -->
+    <string name="detail_axis_days_ago">%1$d days ago</string>
+    <string name="detail_axis_hours_ago">%1$d hours ago</string>
+    <string name="detail_span_days">%1$d days</string>
+    <string name="detail_span_hours">%1$d hours</string>
+    <string name="detail_history_partial">Only %1$s of history so far — showing everything available.</string>
+    <!-- 歷史線目前畫的窗口:%1$s 窗口名(例如「每週」) -->
+    <string name="detail_history_window">Showing: %1$s</string>
+
+    <!-- Gemini 額度池:名稱照 Antigravity 自己的畫面,方便並排對照 -->
+    <string name="detail_pool_gemini">Gemini models</string>
+    <string name="detail_pool_claude_gpt">Claude and GPT models</string>
+    <string name="detail_pool_five_hour">5 hours</string>
+    <string name="detail_pool_weekly">Weekly</string>
+    <string name="detail_pool_remaining">%1$d%% left</string>
+    <string name="detail_pool_used">%1$d%% used</string>
+    <!-- 詳情大環的讀屏描述:%1$s 窗口名(例如「5 小時」) -->
+    <string name="detail_ring_a11y_used">%1$s, %2$d percent used</string>
+    <string name="detail_ring_a11y_left">%1$s, %2$d percent left</string>
+
+    <!-- 診斷區塊(只在記憶體;給擁有者對照 Antigravity 畫面用) -->
+    <string name="detail_diag_title">Quota diagnostics</string>
+    <string name="detail_diag_show">Show</string>
+    <string name="detail_diag_hide">Hide</string>
+    <string name="detail_diag_hint">Raw numbers the parser read from the response, to compare with Antigravity\'s own screen. Kept in memory only; contains no account details.</string>
+    <string name="detail_diag_empty">No diagnostics yet — tap refresh (top right).</string>
+    <string name="detail_diag_no_buckets">The response had no buckets.</string>
+    <string name="detail_diag_fetched">Fetched: %1$s</string>
+    <string name="detail_diag_hosts">Answered by: %1$s</string>
+    <string name="detail_diag_stored">Shown in app</string>
+    <string name="detail_diag_not_stored">Not used</string>
+    <string name="detail_diag_group">Group: %1$s</string>
+    <string name="detail_diag_bucket_name">Bucket name: %1$s</string>
+    <string name="detail_diag_window">window: %1$s</string>
+    <string name="detail_diag_fraction">remainingFraction (raw): %1$s</string>
+    <string name="detail_diag_used">Used, as stored: %1$s%%</string>
+    <string name="detail_diag_reset">resetTime (raw): %1$s</string>
+    <string name="detail_diag_host">Host: %1$s</string>
+    <string name="detail_diag_shape_title">Response structure</string>
+    <string name="detail_diag_shape_counts">groups: %1$d · non-object dropped: %2$d · buckets not an array: %3$d</string>
+    <string name="detail_diag_shape_group">%1$s · buckets: %2$d · keys: %3$s</string>
+    <string name="detail_diag_shape_root_keys">Root keys: %1$s</string>
+    <string name="detail_diag_shape_response_keys">response keys: %1$s</string>
+    <string name="detail_diag_shape_skeleton">Skeleton (values replaced by type; only quota fields and the provider&#8217;s description keep their value)</string>
+    <string name="detail_diag_no_gemini_pool">This response had no Gemini model pool.</string>
+    <string name="detail_blocked_title">Paused: not allowed by Google\'s terms</string>
+    <string name="detail_blocked_body">Section 6 of the Antigravity terms forbids using its sign-in credentials in third-party software, so Kizami has stopped fetching. The earlier sign-in stays on this phone but is no longer used; to delete it, open Antigravity from Settings.</string>
+    <string name="detail_blocked_terms">Read Google\'s terms</string>
+</resources>

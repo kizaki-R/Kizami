@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_channel_usage">Usage alerts</string>
+    <string name="sync_channel_usage_desc">Silent alerts when a plan is close to its limit.</string>
+    <string name="sync_notification_title">%1$s is past %2$d%%</string>
+    <string name="sync_notification_body">%1$s window at %2$d%%</string>
+
+    <string name="sync_window_five_hour">5-hour session</string>
+    <string name="sync_window_weekly">Weekly</string>
+    <string name="sync_window_monthly">Monthly</string>
+    <string name="sync_window_credit">Credits</string>
+    <string name="sync_window_balance">Balance</string>
+    <string name="sync_channel_billing">Billing reminders</string>
+    <string name="sync_channel_billing_desc">A quiet nudge on the day a subscription renews.</string>
+    <string name="sync_reset_title">%1$s reset</string>
+    <string name="sync_reset_body">Your %1$s window is back to zero.</string>
+    <string name="sync_billing_title">%1$s renews today</string>
+    <string name="sync_billing_body">%1$s for %2$s</string>
+    <string name="monitor_channel_name">Background monitor</string>
+    <string name="monitor_channel_desc">Keeps usage syncing in the background so your sessions stay signed in.</string>
+    <string name="monitor_notification_title">Kizami is tracking usage</string>
+    <string name="monitor_notification_text">Keeping your sessions fresh in the background.</string>
+</resources>

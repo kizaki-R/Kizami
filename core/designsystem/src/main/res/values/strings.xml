@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_window_session">Session</string>
+    <string name="ds_window_weekly">Weekly</string>
+    <string name="ds_window_monthly">Monthly</string>
+    <string name="ds_window_credit">Credits</string>
+    <string name="ds_window_balance">Balance</string>
+    <string name="ds_window_unknown">No data</string>
+    <string name="ds_scope_claude_gpt">Claude &amp; GPT models</string>
+
+    <string name="ds_reset_now">Resetting</string>
+    <string name="ds_reset_soon">Resets in a moment</string>
+    <string name="ds_reset_in_minutes">Resets in %1$dm</string>
+    <string name="ds_reset_in_hours">Resets in %1$dh %2$dm</string>
+    <string name="ds_reset_in_days">Resets in %1$dd</string>
+
+    <string name="ds_updated_just_now">Updated just now</string>
+    <string name="ds_updated_minutes">Updated %1$dm ago</string>
+    <string name="ds_updated_hours">Updated %1$dh ago</string>
+    <string name="ds_updated_days">Updated %1$dd ago</string>
+    <string name="ds_never_updated">Never updated</string>
+
+    <string name="ds_manual">Manual</string>
+    <string name="ds_reference_price">Reference</string>
+    <string name="ds_no_channel">No official channel</string>
+</resources>

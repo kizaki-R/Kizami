@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12(API 31)以上的系統啟動畫面。
+     為什麼整份 style 重寫:帶限定詞的資源會「整個取代」預設的 style,不會跟它合併,
+     所以 values/themes.xml 的三個項目必須在這裡原樣再寫一次。
+     ⚠ 改 values/themes.xml 的 Theme.Gauge 時這份要一起改,否則 API 31 以上的裝置會跟其他版本不一樣,
+     而且不會有任何編譯錯誤提醒你。
+     為什麼不用 androidx core-splashscreen:API 26 到 30 本來就沒有系統啟動畫面,只有 windowBackground 的底色;
+     為了替舊版補一個啟動畫面而多一個依賴、改 MainActivity 與主題 parent,不划算。
+     為什麼圖示與色票放在 core:designsystem 而不是 app:這份主題在這個模組(widget 的設定頁也用它),
+     而這個模組看不到 app 模組的資源。
+     啟動畫面底色與 windowBackground 同為 #07080C,退場時不會閃一下別的顏色。 -->
+<resources>
+    <style name="Theme.Gauge" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/gauge_bg_base</item>
+        <item name="android:windowSplashScreenBackground">@color/kizami_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_kizami</item>
+    </style>
+</resources>

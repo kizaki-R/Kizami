@@ -1,0 +1,15 @@
+{
+  "rate_limits": {
+    "primary": {
+      "used_percent": 11.8,
+      "window_minutes": 10080,
+      "resets_in_seconds": 396000
+    },
+    "secondary": {
+      "used_percent": 43.2,
+      "window_minutes": 300,
+      "resets_in_seconds": 7200
+    }
+  },
+  "plan_type": "plus"
+}

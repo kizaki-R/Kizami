@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Kizami</string>
+    <string name="widget_description">一眼看完用量。可調整大小:單一數字、單一方案、或全部方案。</string>
+
+    <string name="widget_config_title">Widget</string>
+    <string name="widget_config_subtitle">選擇這個 widget 要顯示什麼。之後長按 widget 可以改。</string>
+    <string name="widget_config_section">顯示</string>
+    <string name="widget_config_auto">需要注意的那個</string>
+    <string name="widget_config_auto_hint">目前最接近上限的方案</string>
+    <!-- 2×2 環中央的小字:主數字的另一面 -->
+    <string name="widget_small_left">剩 %1$d%%</string>
+    <string name="widget_small_used">已用 %1$d%%</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title">Kizami</string>
+    <string name="dashboard_monthly_spend">This month</string>
+    <string name="dashboard_per_month">/ month</string>
+    <string name="dashboard_refresh">Refresh</string>
+    <string name="dashboard_open_settings">Settings</string>
+    <string name="dashboard_loading">Loading…</string>
+    <string name="dashboard_subtitle">%1$d plans tracked</string>
+    <string name="dashboard_subtitle_issues">%1$d plans tracked · %2$d need attention</string>
+    <string name="dashboard_remaining">Remaining</string>
+    <string name="dashboard_connection_issue">Connection issue</string>
+
+    <string name="dashboard_not_connected">Not connected</string>
+    <string name="dashboard_not_connected_hint">Tap to connect and pull usage automatically</string>
+    <string name="dashboard_no_primary">Connected, main quota not returned</string>
+    <string name="dashboard_manual_only">Manual only</string>
+    <string name="dashboard_manual_only_hint">No public usage endpoint — tap to log it yourself</string>
+
+    <string name="dashboard_empty_title">Nothing tracked yet</string>
+    <string name="dashboard_empty_body">Turn on the plans you pay for, then connect the ones that expose usage.</string>
+    <string name="dashboard_empty_action">Choose providers</string>
+
+    <string name="dashboard_ring_a11y">%1$s %2$s, %3$d percent used</string>
+    <string name="dashboard_ring_a11y_left">%1$s %2$s, %3$d percent left</string>
+    <string name="dashboard_disclaimer">Unofficial app. Not affiliated with any AI provider. Usage figures come from your own credentials and may stop working without notice.</string>
+
+    <string name="dashboard_reconnect">Reconnect</string>
+    <string name="dashboard_connect">Connect</string>
+    <string name="dashboard_last_value">Last %1$s · %2$s</string>
+    <string name="dashboard_issue">Issue</string>
+    <string name="dashboard_secondary_weekly">Wk %1$d%%</string>
+    <string name="dashboard_secondary_monthly">Mo %1$d%%</string>
+    <string name="dashboard_small_left">%1$d%% left</string>
+    <string name="dashboard_small_used">%1$d%% used</string>
+    <string name="dashboard_secondary_weekly_left">Wk %1$d%% left</string>
+    <string name="dashboard_secondary_monthly_left">Mo %1$d%% left</string>
+    <!-- 環總覽圖例的讀屏描述:%1$s 家名,%2$s 帶 % 的值 -->
+    <string name="dashboard_legend_a11y_used">%1$s, %2$s used</string>
+    <string name="dashboard_legend_a11y_left">%1$s, %2$s left</string>
+    <string name="dashboard_blocked_title">Paused</string>
+    <string name="dashboard_blocked_reason">Google\'s terms do not allow third-party apps to use the Antigravity sign-in</string>
+    <string name="dashboard_legend_blocked">Paused</string>
+</resources>

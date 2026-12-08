@@ -1,0 +1,10 @@
+{
+  "user": {
+    "id": "user-8f2c1d",
+    "email": "someone@example.com"
+  },
+  "expires": "2026-08-13T09:00:00Z",
+  "accessToken": "eyJhbGciOiJSUzI1NiJ9.fake-token-for-tests",
+  "authProvider": "auth0",
+  "accountId": "acc_01JQZ8"
+}

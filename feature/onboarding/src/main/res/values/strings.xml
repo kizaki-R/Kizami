@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_connect_title">Connect %1$s</string>
+
+    <string name="onboarding_tier_official">Official API. Low risk — this is a documented endpoint meant for your own key.</string>
+    <string name="onboarding_tier_semi">Undocumented endpoint. It works today, but the provider can change or block it at any time.</string>
+    <string name="onboarding_tier_manual">This provider has no usage endpoint. Log it yourself and Kizami will track it the same way.</string>
+
+    <string name="onboarding_how_to">How to get it</string>
+    <string name="onboarding_open_page">Open provider page</string>
+    <string name="onboarding_connect">Connect</string>
+    <string name="onboarding_testing">Testing…</string>
+    <string name="onboarding_use_manual">Track manually</string>
+    <string name="onboarding_track_manually">Track manually</string>
+    <string name="onboarding_disconnect">Disconnect</string>
+    <string name="onboarding_connected">Connected</string>
+    <string name="onboarding_storage_note">Stored encrypted on this device only, using the Android Keystore. Never uploaded, never logged.</string>
+    <string name="onboarding_no_channel">There is no automatic channel for this service yet. Open the official usage page, read the number, and log it here — it takes about ten seconds.</string>
+    <string name="onboarding_field_api_key">API key</string>
+
+    <string name="onboarding_claude_instructions">Sign in to claude.ai with the Anthropic account that has your Pro or Max plan. Once you are in, Kizami reads your usage right away — it only counts as connected when that succeeds.</string>
+    <string name="onboarding_grok_instructions">Sign in with the X / xAI account that has your SuperGrok plan.</string>
+    <string name="onboarding_manual_instructions">Check the provider\'s own usage page, then log the percentage here.</string>
+
+    <string name="onboarding_claude_risk">You sign in to claude.ai in your browser and authorise it (the consent page says Claude Code, not Kizami). Kizami uses that token to read your usage windows and never sends prompts. Anthropic\'s official terms do not allow third-party apps to offer Claude.ai sign-in or store its credentials, with no exception for read-only usage; the endpoint is also undocumented and may be blocked at any time. Use at your own discretion.</string>
+    <string name="onboarding_grok_risk">xAI\'s acceptable use policy prohibits automated access. Kizami only reads your rate-limit numbers at a low frequency, but this is still against the letter of that policy. Use at your own discretion.</string>
+    <string name="onboarding_generic_risk">This endpoint is undocumented. It may change or stop working without notice.</string>
+
+    <string name="onboarding_error_auth">Rejected. Check the credential and try again.</string>
+    <string name="onboarding_error_rate_limited">Rate limited. Wait a few minutes before retrying.</string>
+    <string name="onboarding_error_endpoint">The response didn\'t look like it should. This channel may have changed.</string>
+    <string name="onboarding_error_network">Couldn\'t reach the provider. Check your connection.</string>
+    <string name="onboarding_error_generic">Something went wrong. Try again.</string>
+    <string name="onboarding_codex_instructions">Sign in with the ChatGPT account that has your Plus or Pro plan. This reads Codex usage; web chat has no endpoint, so track that with the counter on the provider page.</string>
+    <string name="onboarding_codex_risk">This is an internal ChatGPT endpoint with no documentation or stability guarantee. Kizami only reads your usage numbers and never sends prompts. Use at your own discretion.</string>
+    <string name="onboarding_gemini_instructions">Sign in with the Google account that has your AI Pro / Ultra plan. Kizami opens Google\'s own sign-in page in your browser, then reads your quota directly. Nothing is typed into the app, and it stays signed in.</string>
+    <string name="onboarding_gemini_risk">This borrows the sign-in of Google\'s Antigravity tool to read your quota; the Google consent screen will say Antigravity, not Kizami. The Antigravity terms explicitly forbid using its OAuth tokens in third-party software, and violating them may suspend your Antigravity access (appealable; the terms say your wider Google account is unaffected). Kizami only reads quota numbers, never sends prompts, and keeps tokens on this device. Use at your own discretion.</string>
+    <string name="onboarding_sign_in">Sign in</string>
+    <string name="onboarding_login_title">Sign in to %1$s</string>
+    <string name="onboarding_login_loading">Loading…</string>
+    <string name="onboarding_login_close">Cancel</string>
+    <string name="onboarding_login_privacy">Kizami never sees your password — it only picks up the one-time authorisation code the provider hands back, and exchanges it for a token stored on this device.</string>
+    <string name="onboarding_error_oauth_denied">Authorisation was declined or expired. Try signing in again.</string>
+    <string name="onboarding_error_oauth_changed">The sign-in flow responded in a way we did not expect. This provider may have changed it.</string>
+    <string name="onboarding_oauth_waiting_title">Waiting for the browser</string>
+    <string name="onboarding_oauth_waiting_body">The %1$s sign-in page is open in your browser. Finish there — Kizami picks it up automatically.</string>
+    <string name="onboarding_oauth_paste_title">Paste the authorisation code</string>
+    <string name="onboarding_oauth_paste_body">After you sign in, %1$s shows a one-time code. Copy it and paste it here.</string>
+    <string name="onboarding_oauth_paste_hint">Authorisation code</string>
+    <string name="onboarding_oauth_paste_confirm">Confirm</string>
+    <string name="onboarding_oauth_reopen">Reopen sign-in page</string>
+    <string name="onboarding_oauth_use_paste">Sign-in page showing an error? Paste a code instead</string>
+    <string name="onboarding_oauth_use_device">Not working? Sign in with a code</string>
+    <string name="onboarding_keepalive_title">Waiting for sign-in to finish</string>
+    <string name="onboarding_keepalive_channel">Sign-in in progress</string>
+    <string name="onboarding_error_no_browser">No browser available to open the sign-in page.</string>
+    <string name="onboarding_error_google_denied">Google would not grant access for this account.</string>
+    <string name="onboarding_error_port_busy">Another app is holding the sign-in port. Close it and try again.</string>
+    <string name="onboarding_web_sign_in_hint">Sign in normally — Kizami connects once it can read your usage.</string>
+    <string name="onboarding_web_checking">Reading your usage…</string>
+    <string name="onboarding_web_walking">Looking for the usage page…</string>
+    <string name="onboarding_web_no_usage">Signed in, but this account has no usage to read.</string>
+    <string name="onboarding_web_endpoint_changed">Got a reply we could not read — this channel may have changed.</string>
+    <string name="onboarding_web_retryable">Could not reach the usage endpoint. Tap Check again.</string>
+    <string name="onboarding_web_recheck">Check again</string>
+    <string name="onboarding_cookie_privacy">Only this site\'s own session is used, and it never leaves the device.</string>
+    <string name="onboarding_device_title">Enter this code</string>
+    <string name="onboarding_device_body">Open the %1$s page, sign in, and enter or confirm this code. Kizami picks it up on its own, so you can switch back any time.</string>
+    <string name="onboarding_device_open">Open page</string>
+    <string name="onboarding_device_copy">Copy code</string>
+    <string name="onboarding_device_waiting">Waiting for confirmation · %1$s left</string>
+    <string name="onboarding_device_requesting_title">Requesting a sign-in code</string>
+    <string name="onboarding_device_requesting_body">Asking %1$s for a one-time code…</string>
+    <string name="onboarding_device_expired_title">The code expired</string>
+    <string name="onboarding_device_expired_body">It was not confirmed in time. Try again to get a new code.</string>
+    <string name="onboarding_device_denied_title">Sign-in was declined</string>
+    <string name="onboarding_device_denied_body">The request was declined on the sign-in page.</string>
+    <string name="onboarding_device_failed_title">Couldn\'t finish sign-in</string>
+    <string name="onboarding_device_failed_body">What the provider answered is shown below. Try again, or sign in with the browser instead.</string>
+    <string name="onboarding_device_retry">Try again</string>
+    <string name="onboarding_device_use_browser">Sign in with the browser instead</string>
+    <string name="onboarding_blocked">Paused: Google\'s terms do not allow third-party apps to use the Antigravity sign-in.</string>
+</resources>

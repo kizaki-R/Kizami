@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知 / 狀態列小圖示:24dp,純白、只有 alpha(系統會自己上色)。用小尺寸光學變體 icon-small,因為 24dp 下母版的細起筆會斷掉。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:translateX="-9.69" android:translateY="-9.42" android:scaleX="0.4112" android:scaleY="0.4112">
+        <path android:name="body" android:fillColor="#FFFFFF"
+            android:pathData="M31.64 73.85 A28 28 0 0 1 67.75 32.61 L55.09 44.42 L54.62 44.23 L54.13 44.07 L53.63 43.93 L53.12 43.81 L52.6 43.71 L52.07 43.63 L51.53 43.57 L50.98 43.53 L50.43 43.51 L49.87 43.52 L49.31 43.55 L48.74 43.6 L48.17 43.68 L47.6 43.78 L47.03 43.91 L46.46 44.06 L45.89 44.24 L45.33 44.44 L44.76 44.66 L44.2 44.91 L43.65 45.19 L43.11 45.49 L42.57 45.81 L42.04 46.16 L41.52 46.53 L41.01 46.93 L40.52 47.35 L40.03 47.8 L39.57 48.26 L39.11 48.75 L38.68 49.27 L38.26 49.8 L37.86 50.35 L37.48 50.93 L37.12 51.52 L36.78 52.13 L36.46 52.76 L36.17 53.41 L35.9 54.07 L35.66 54.75 L35.44 55.45 L35.25 56.15 L35.08 56.87 L34.95 57.6 L34.84 58.34 L34.76 59.09 L34.71 59.85 L34.69 60.62 L34.7 61.39 L34.74 62.16 L34.81 62.94 L34.92 63.72 L35.05 64.5 L35.22 65.28 L35.42 66.06 L35.66 66.84 L35.92 67.61 L36.22 68.37 L36.55 69.13 L36.91 69.88 A3.3 3.3 0 0 1 31.64 73.85 Z"/>
+        <path android:name="slice" android:fillColor="#FFFFFF"
+            android:pathData="M71.81 35.39 A28 28 0 0 1 78.57 43.58 L66.07 55.24 A12.2 12.2 0 0 0 60.02 46.39 Z"/>
+        <path android:name="track" android:strokeColor="#FFFFFF" android:strokeWidth="7"
+            android:strokeLineCap="round"
+            android:pathData="M75.92 55.08 A22 22 0 0 1 70.85 71.14"/>
+    </group>
+</vector>

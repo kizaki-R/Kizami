@@ -1,0 +1,6 @@
+{
+  "windows": [
+    { "name": "5h", "pct": 62 }
+  ],
+  "subscriptionType": "max_5x"
+}

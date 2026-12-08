@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+
+    <string name="settings_section_providers">Providers</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_about">About</string>
+
+    <string name="settings_reorder">Reorder</string>
+    <string name="settings_reorder_done">Done</string>
+    <string name="settings_reorder_hint">Change the order providers appear in on the dashboard</string>
+    <string name="settings_move_up">Move up</string>
+    <string name="settings_move_down">Move down</string>
+
+    <string name="settings_tag_manual_only">Manual</string>
+    <string name="settings_status_official">Connected · official API</string>
+    <string name="settings_status_semi_official">Connected · unofficial endpoint</string>
+    <string name="settings_status_manual">Logged manually</string>
+    <string name="settings_status_not_connected">Not connected</string>
+    <string name="settings_status_failing">Failing — tap to check</string>
+    <string name="settings_status_endpoint_changed">Endpoint changed — switched off</string>
+
+    <string name="settings_interval">Sync interval</string>
+    <string name="settings_interval_hint">Providers with a stricter limit are throttled further, regardless of this setting.</string>
+    <string name="settings_display_logic">Display logic</string>
+    <string name="settings_display_logic_used">Used</string>
+    <string name="settings_display_logic_remaining">Left</string>
+    <string name="settings_display_logic_hint">The main number shows your pick; the small text shows the other. Colors and alerts always follow usage.</string>
+    <string name="settings_interval_manual">Off</string>
+    <string name="settings_wifi_only">Wi-Fi only</string>
+    <string name="settings_wifi_only_hint">Skip background syncs on mobile data</string>
+    <string name="settings_keep_alive">Keep sessions alive</string>
+    <string name="settings_keep_alive_hint">Run a background monitor so your logins don’t expire. Shows a quiet ongoing notification.</string>
+
+    <string name="settings_notify_80">Alert at 80%</string>
+    <string name="settings_notify_95">Alert at 95%</string>
+
+    <string name="settings_amoled">Ambient light</string>
+    <string name="settings_amoled_hint">Background glows in each provider’s colour. Off means pure black.</string>
+
+    <string name="settings_local_only">Everything stays on this device</string>
+    <string name="settings_local_only_hint">No account, no server, no analytics. Credentials are encrypted with the Android Keystore.</string>
+    <string name="settings_clear_history">Clear usage history</string>
+    <string name="settings_clear_history_hint">Removes stored snapshots. Credentials and subscriptions stay.</string>
+
+    <string name="settings_pricing_data">Pricing data</string>
+    <string name="settings_pricing_data_hint">Bundled reference prices, collected %1$s. Verify before trusting the numbers.</string>
+    <string name="settings_disclaimer">Kizami is an unofficial, independent app. It only reads usage with credentials you provide, never sends prompts on your behalf, and is not affiliated with or endorsed by any AI provider.</string>
+    <string name="settings_notify_reset">Tell me when it resets</string>
+    <string name="settings_notify_reset_hint">Only for windows you were already warned about</string>
+    <string name="settings_notify_billing">Renewal day</string>
+    <string name="settings_notify_billing_hint">A nudge on the day a subscription charges</string>
+
+    <string name="settings_export">Export data</string>
+    <string name="settings_export_hint">Subscriptions, history and settings as JSON. Credentials are never included.</string>
+    <string name="settings_import">Import data</string>
+    <string name="settings_import_hint">Merges into what is already here. You will need to reconnect providers.</string>
+    <string name="settings_export_done">Exported.</string>
+    <string name="settings_import_done">Imported %1$d plans, %2$d snapshots, %3$d manual entries.</string>
+    <string name="settings_transfer_failed">That did not work. Check the file and try again.</string>
+    <string name="settings_interval_15">15 min</string>
+    <string name="settings_interval_30">30 min</string>
+    <string name="settings_interval_60">1 hour</string>
+    <string name="settings_status_blocked">Paused: Google\'s terms forbid it</string>
+</resources>

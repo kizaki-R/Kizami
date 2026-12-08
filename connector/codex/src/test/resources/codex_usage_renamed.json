@@ -1,0 +1,13 @@
+{
+  "plan_type": "plus",
+  "rate_limit": {
+    "five_hour": {
+      "consumed_ratio": 0.42,
+      "window_minutes": 300
+    },
+    "seven_day": {
+      "consumed_ratio": 0.118,
+      "window_minutes": 10080
+    }
+  }
+}

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">設定</string>
+
+    <string name="settings_section_providers">Provider</string>
+    <string name="settings_section_general">一般</string>
+    <string name="settings_section_notifications">通知</string>
+    <string name="settings_section_data">資料</string>
+    <string name="settings_section_about">關於</string>
+
+    <string name="settings_reorder">調整順序</string>
+    <string name="settings_reorder_done">完成</string>
+    <string name="settings_reorder_hint">改變 provider 在儀表板上的排列順序</string>
+    <string name="settings_move_up">上移</string>
+    <string name="settings_move_down">下移</string>
+
+    <string name="settings_tag_manual_only">手動</string>
+    <string name="settings_status_official">已連接 · 官方 API</string>
+    <string name="settings_status_semi_official">已連接 · 非官方端點</string>
+    <string name="settings_status_manual">手動記錄</string>
+    <string name="settings_status_not_connected">尚未連接</string>
+    <string name="settings_status_failing">連線異常 — 點一下檢查</string>
+    <string name="settings_status_endpoint_changed">端點已變動 — 已自動停用</string>
+
+    <string name="settings_interval">同步頻率</string>
+    <string name="settings_interval_hint">限制較嚴的 provider 會再被拉長間隔,不受這裡設定影響。</string>
+    <string name="settings_display_logic">顯示邏輯</string>
+    <string name="settings_display_logic_used">已用</string>
+    <string name="settings_display_logic_remaining">剩餘</string>
+    <string name="settings_display_logic_hint">主要數字顯示你選的那一項,小字顯示另一項。顏色與提醒一律依已用量。</string>
+    <string name="settings_interval_manual">關閉</string>
+    <string name="settings_wifi_only">僅 Wi-Fi</string>
+    <string name="settings_wifi_only_hint">行動網路下不做背景同步</string>
+    <string name="settings_keep_alive">維持登入不過期</string>
+    <string name="settings_keep_alive_hint">在背景執行監控,讓各家登入不會過期。會顯示一則安靜的常駐通知。</string>
+
+    <string name="settings_notify_80">達 80% 時提醒</string>
+    <string name="settings_notify_95">達 95% 時提醒</string>
+
+    <string name="settings_amoled">環境光</string>
+    <string name="settings_amoled_hint">背景跟著各家品牌色流動。關掉就是純黑。</string>
+
+    <string name="settings_local_only">所有資料只存在這台裝置</string>
+    <string name="settings_local_only_hint">沒有帳號、沒有伺服器、沒有分析追蹤。憑證用 Android Keystore 加密。</string>
+    <string name="settings_clear_history">清除用量歷史</string>
+    <string name="settings_clear_history_hint">刪除已儲存的快照。憑證與訂閱資料保留。</string>
+
+    <string name="settings_pricing_data">定價資料</string>
+    <string name="settings_pricing_data_hint">內建參考價,蒐集於 %1$s。實際數字請自行核對。</string>
+    <string name="settings_disclaimer">Kizami 是非官方的獨立 app。只用你提供的憑證做唯讀用量查詢,絕不代替你發送任何請求,與各 AI 公司無關,也未獲其背書。</string>
+    <string name="settings_notify_reset">重置時通知我</string>
+    <string name="settings_notify_reset_hint">只通知先前警告過的那些窗口</string>
+    <string name="settings_notify_billing">扣款日</string>
+    <string name="settings_notify_billing_hint">訂閱扣款當天提醒一次</string>
+
+    <string name="settings_export">匯出資料</string>
+    <string name="settings_export_hint">訂閱、歷史與設定,存成 JSON。憑證絕不包含在內。</string>
+    <string name="settings_import">匯入資料</string>
+    <string name="settings_import_hint">與現有資料合併。匯入後需要重新連接各家 provider。</string>
+    <string name="settings_export_done">已匯出。</string>
+    <string name="settings_import_done">已匯入 %1$d 個方案、%2$d 筆快照、%3$d 筆手動記錄。</string>
+    <string name="settings_transfer_failed">沒有成功。檢查一下檔案再試。</string>
+    <string name="settings_interval_15">15 分</string>
+    <string name="settings_interval_30">30 分</string>
+    <string name="settings_interval_60">1 小時</string>
+    <string name="settings_status_blocked">暫停:Google 官方條款不允許</string>
+</resources>

@@ -1,0 +1,4 @@
+{
+  "primary": { "used": 96, "limit": 160 },
+  "secondary": { "usage_percent": 0.62 }
+}

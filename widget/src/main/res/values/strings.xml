@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Kizami</string>
+    <string name="widget_description">Usage at a glance. Resize for a single number, one plan, or every plan.</string>
+
+    <string name="widget_config_title">Widget</string>
+    <string name="widget_config_subtitle">Pick what this widget shows. You can change it later by long-pressing the widget.</string>
+    <string name="widget_config_section">Show</string>
+    <string name="widget_config_auto">Whatever needs attention</string>
+    <string name="widget_config_auto_hint">The plan closest to its limit right now</string>
+    <!-- 2×2 環中央的小字:主數字的另一面 -->
+    <string name="widget_small_left">%1$d%% left</string>
+    <string name="widget_small_used">%1$d%% used</string>
+</resources>

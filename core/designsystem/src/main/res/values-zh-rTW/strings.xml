@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_window_session">5 小時窗口</string>
+    <string name="ds_window_weekly">週限額</string>
+    <string name="ds_window_monthly">月限額</string>
+    <string name="ds_window_credit">額度池</string>
+    <string name="ds_window_balance">餘額</string>
+    <string name="ds_window_unknown">尚無資料</string>
+    <string name="ds_scope_claude_gpt">Claude 與 GPT 模型</string>
+
+    <string name="ds_reset_now">重置中</string>
+    <string name="ds_reset_soon">即將重置</string>
+    <string name="ds_reset_in_minutes">%1$d 分後重置</string>
+    <string name="ds_reset_in_hours">%1$d 小時 %2$d 分後重置</string>
+    <string name="ds_reset_in_days">%1$d 天後重置</string>
+
+    <string name="ds_updated_just_now">剛剛更新</string>
+    <string name="ds_updated_minutes">%1$d 分鐘前</string>
+    <string name="ds_updated_hours">%1$d 小時前</string>
+    <string name="ds_updated_days">%1$d 天前</string>
+    <string name="ds_never_updated">尚未更新</string>
+
+    <string name="ds_manual">手動</string>
+    <string name="ds_reference_price">參考價</string>
+    <string name="ds_no_channel">無官方管道</string>
+</resources>

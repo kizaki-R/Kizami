@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title">Kizami</string>
+    <string name="dashboard_monthly_spend">本月訂閱</string>
+    <string name="dashboard_per_month">/ 月</string>
+    <string name="dashboard_refresh">重新整理</string>
+    <string name="dashboard_open_settings">設定</string>
+    <string name="dashboard_loading">載入中…</string>
+    <string name="dashboard_subtitle">追蹤 %1$d 個方案</string>
+    <string name="dashboard_subtitle_issues">追蹤 %1$d 個方案 · %2$d 個需要處理</string>
+    <string name="dashboard_remaining">剩餘</string>
+    <string name="dashboard_connection_issue">連線異常</string>
+
+    <string name="dashboard_not_connected">尚未連接</string>
+    <string name="dashboard_not_connected_hint">點一下連接,之後自動抓用量</string>
+    <string name="dashboard_no_primary">已連接,對方沒回主要額度</string>
+    <string name="dashboard_manual_only">只能手動</string>
+    <string name="dashboard_manual_only_hint">官方未提供介接管道,點一下自己記一筆</string>
+
+    <string name="dashboard_empty_title">還沒有追蹤任何方案</string>
+    <string name="dashboard_empty_body">先把你有付費的方案打開,再連接那些查得到用量的。</string>
+    <string name="dashboard_empty_action">選擇 provider</string>
+
+    <string name="dashboard_ring_a11y">%1$s %2$s 已使用 %3$d%%</string>
+    <string name="dashboard_ring_a11y_left">%1$s %2$s 剩餘 %3$d%%</string>
+    <string name="dashboard_disclaimer">非官方 app,與各 AI 公司無關。用量數據來自你自己的憑證,管道可能隨時失效。</string>
+
+    <string name="dashboard_reconnect">重新連接</string>
+    <string name="dashboard_connect">連接</string>
+    <string name="dashboard_last_value">最後一筆 %1$s · %2$s</string>
+    <string name="dashboard_issue">異常</string>
+    <string name="dashboard_secondary_weekly">週 %1$d%%</string>
+    <string name="dashboard_secondary_monthly">月 %1$d%%</string>
+    <string name="dashboard_small_left">剩 %1$d%%</string>
+    <string name="dashboard_small_used">已用 %1$d%%</string>
+    <string name="dashboard_secondary_weekly_left">週剩 %1$d%%</string>
+    <string name="dashboard_secondary_monthly_left">月剩 %1$d%%</string>
+    <!-- 環總覽圖例的讀屏描述:%1$s 家名,%2$s 帶 % 的值 -->
+    <string name="dashboard_legend_a11y_used">%1$s 已使用 %2$s</string>
+    <string name="dashboard_legend_a11y_left">%1$s 剩餘 %2$s</string>
+    <string name="dashboard_blocked_title">暫停使用</string>
+    <string name="dashboard_blocked_reason">Google 官方條款不允許第三方 app 使用 Antigravity 的登入</string>
+    <string name="dashboard_legend_blocked">停用</string>
+</resources>

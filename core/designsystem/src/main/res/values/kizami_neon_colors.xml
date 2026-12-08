@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kizami brand colours (Blade × Neon kit). 名稱都加 kizami_ 前綴,放進 app 不會撞到既有資源。 -->
+<resources>
+    <color name="kizami_ink">#07080C</color>
+    <color name="kizami_bone">#F6F5F2</color>
+    <color name="kizami_amber">#FFD27A</color>
+    <color name="kizami_amber_on_light">#D9921F</color>
+    <color name="kizami_heat_teal">#16C6B4</color>
+    <color name="kizami_heat_blue">#3A86FF</color>
+    <color name="kizami_heat_violet">#8457FF</color>
+    <color name="kizami_heat_rose">#FF4F8B</color>
+    <color name="kizami_heat_amber">#FFB03A</color>
+    <color name="kizami_splash_background">#07080C</color>
+    <color name="kizami_launcher_background">#07080C</color>
+</resources>

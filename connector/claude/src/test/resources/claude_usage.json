@@ -1,0 +1,23 @@
+{
+  "five_hour": {
+    "utilization": 62.4,
+    "resets_at": "2026-07-27T18:00:00Z"
+  },
+  "seven_day": {
+    "utilization": 38,
+    "resets_at": "2026-08-01T07:00:00Z"
+  },
+  "seven_day_sonnet": {
+    "utilization": 31.2,
+    "resets_at": "2026-08-01T07:00:00Z"
+  },
+  "seven_day_opus": {
+    "utilization": 12,
+    "resets_at": "2026-08-01T07:00:00Z"
+  },
+  "extra_usage": {
+    "is_enabled": false,
+    "used_credits": 0
+  },
+  "subscriptionType": "max_5x"
+}

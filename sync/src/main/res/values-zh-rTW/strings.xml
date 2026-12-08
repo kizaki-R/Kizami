@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_channel_usage">用量提醒</string>
+    <string name="sync_channel_usage_desc">方案快到上限時的靜音提醒。</string>
+    <string name="sync_notification_title">%1$s 已超過 %2$d%%</string>
+    <string name="sync_notification_body">%1$s 窗口目前 %2$d%%</string>
+
+    <string name="sync_window_five_hour">5 小時窗口</string>
+    <string name="sync_window_weekly">週限額</string>
+    <string name="sync_window_monthly">月限額</string>
+    <string name="sync_window_credit">額度池</string>
+    <string name="sync_window_balance">餘額</string>
+    <string name="sync_channel_billing">扣款提醒</string>
+    <string name="sync_channel_billing_desc">訂閱續訂當天的安靜提醒。</string>
+    <string name="sync_reset_title">%1$s 已重置</string>
+    <string name="sync_reset_body">%1$s 的額度回來了。</string>
+    <string name="sync_billing_title">%1$s 今天扣款</string>
+    <string name="sync_billing_body">%2$s 方案,%1$s</string>
+    <string name="monitor_channel_name">背景監控</string>
+    <string name="monitor_channel_desc">在背景持續同步用量,讓各家的登入不會過期。</string>
+    <string name="monitor_notification_title">Kizami 正在追蹤用量</string>
+    <string name="monitor_notification_text">在背景維持各家的登入狀態。</string>
+</resources>

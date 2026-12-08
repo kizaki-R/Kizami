@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kizami</string>
+    <string name="tab_dashboard">用量</string>
+    <string name="tab_cost">費用</string>
+    <string name="tab_settings">設定</string>
+    <string name="detail_pager_group">第 %1$d 頁,共 %2$d 頁</string>
+    <string name="detail_pager_go_to">前往 %1$s</string>
+</resources>

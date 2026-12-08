@@ -1,0 +1,60 @@
+# 只調整跟這個專案的實際寫法有衝突的規則,其餘沿用 detekt 預設。
+# 原則:規則存在是為了抓真問題,不是為了讓程式碼長得像別人。
+
+complexity:
+  LongMethod:
+    # Compose 的畫面函式天生就長,而且拆開反而更難讀
+    excludes: ['**/*Screen.kt', '**/*Card.kt', '**/*Widget.kt', '**/*Dialog.kt', '**/*Dialogs.kt', '**/*Overlay.kt', '**/component/**', '**/GaugeApp.kt']
+    threshold: 90
+  LongParameterList:
+    # 畫面的 callback 一個一個列出來,比包成一個物件清楚
+    excludes: ['**/*Screen.kt', '**/component/**']
+    functionThreshold: 14
+    constructorThreshold: 14
+  TooManyFunctions:
+    # 一個檔案裡的 private @Composable helper 本來就多;repository 也是一個介面面向
+    excludes: ['**/*Screen.kt', '**/*Card.kt', '**/*Widget.kt', '**/*Store.kt', '**/*ViewModel.kt', '**/*Repository.kt', '**/component/**']
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+  CyclomaticComplexMethod:
+    # GrpcWeb.kt 的 decode 是 wire format 的狀態機:分支數等於規格的 case 數,
+    # 拆開只會把「讀一個欄位」的流程散到三個函式裡,反而看不出漏了哪個 wire type
+    excludes: ['**/*Screen.kt', '**/*Parser.kt', '**/GrpcWeb.kt']
+    threshold: 20
+
+style:
+  MagicNumber:
+    # 這個 app 幾乎所有數字字面值都是「就是那個值」:dp、sp、動畫毫秒、
+    # ARGB 色碼、HTTP 逾時秒數、60/85 的門檻。抽成常數只會讓它們離使用處更遠。
+    # 真正需要解釋的數字都已經寫成具名常數(EstimateAssumptions、CounterDefaults…)。
+    active: false
+  MaxLineLength:
+    maxLineLength: 140
+  ReturnCount:
+    # 容錯型 parser 與匯入流程大量使用 early return,那正是它可讀的原因
+    excludes: ['**/*Parser.kt', '**/*Connector.kt', '**/*Repository.kt', '**/WidgetData.kt']
+    max: 4
+  UnusedPrivateMember:
+    # @Preview 函式是給 IDE 用的,沒有呼叫端
+    ignoreAnnotated: ['Preview', 'Composable']
+  ForbiddenComment:
+    active: false
+  LoopWithTooManyJumpStatements:
+    # 二進位解碼器的每個 break 都是一種畸形輸入(截斷、長度騙人、廢棄的 wire type)。
+    # 把它們併成一個旗標變數只會讓「為什麼在這裡停」消失
+    excludes: ['**/GrpcWeb.kt']
+
+naming:
+  MatchingDeclarationName:
+    # HttpCall.kt 裡是 HttpOutcome + execute();檔名描述的是「這個檔在做什麼」
+    excludes: ['**/HttpCall.kt', '**/GaugeSettings.kt', '**/GaugeBottomBar.kt']
+  FunctionNaming:
+    # Compose 函式是大寫開頭
+    ignoreAnnotated: ['Composable']
+
+exceptions:
+  TooGenericExceptionCaught:
+    excludes: ['**/*Repository.kt', '**/*Store.kt']
+  SwallowedException:
+    # runCatching { }.getOrNull() 是 parser 的核心手法,刻意吞掉格式錯誤
+    excludes: ['**/*Parser.kt', '**/*Store.kt', '**/*Repository.kt', '**/HttpCall.kt']

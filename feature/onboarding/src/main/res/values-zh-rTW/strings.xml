@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_back">返回</string>
+    <string name="onboarding_connect_title">連接 %1$s</string>
+
+    <string name="onboarding_tier_official">官方 API,風險低——這是文件化的端點,本來就是給你自己的 key 用的。</string>
+    <string name="onboarding_tier_semi">未文件化的端點。今天能用,但對方隨時可能改掉或擋掉。</string>
+    <string name="onboarding_tier_manual">這家沒有用量端點。你自己記一筆,Kizami 會用完全一樣的方式追蹤。</string>
+
+    <string name="onboarding_how_to">怎麼拿到</string>
+    <string name="onboarding_open_page">開啟官方頁面</string>
+    <string name="onboarding_connect">連接</string>
+    <string name="onboarding_testing">測試中…</string>
+    <string name="onboarding_use_manual">改用手動記錄</string>
+    <string name="onboarding_track_manually">手動記錄</string>
+    <string name="onboarding_disconnect">中斷連接</string>
+    <string name="onboarding_connected">已連接</string>
+    <string name="onboarding_storage_note">用 Android Keystore 加密後只存在這台裝置。不上傳、不寫進任何日誌。</string>
+    <string name="onboarding_no_channel">這項服務目前沒有自動介接管道。開啟官方用量頁看一眼數字再回填,大約十秒。</string>
+    <string name="onboarding_field_api_key">API key</string>
+
+    <string name="onboarding_claude_instructions">用你有 Pro 或 Max 方案的 Anthropic 帳號登入 claude.ai。登入完成後 Kizami 會直接讀一次用量,讀到了才算連上。</string>
+    <string name="onboarding_grok_instructions">用你有 SuperGrok 方案的 X / xAI 帳號登入。</string>
+    <string name="onboarding_manual_instructions">去該家的官方用量頁看一眼,再把百分比記回來。</string>
+
+    <string name="onboarding_claude_risk">你在瀏覽器登入 claude.ai 並授權(授權頁會寫 Claude Code,不是 Kizami),Kizami 用拿到的 token 讀用量窗口,絕不代發任何 prompt。Anthropic 的官方條款不允許第三方 app 提供 Claude.ai 登入或保存其憑證,也沒有把「只讀用量」列為例外;端點本身沒有公開文件,隨時可能被擋。是否使用請自行判斷。</string>
+    <string name="onboarding_grok_risk">xAI 的使用政策明文禁止自動化存取。Kizami 只是低頻讀取你的限流數字,但依然踩在條文字面上。是否使用請自行判斷。</string>
+    <string name="onboarding_generic_risk">這是未文件化的端點,可能無預警改變或停止運作。</string>
+
+    <string name="onboarding_error_auth">被拒絕。檢查一下憑證再試。</string>
+    <string name="onboarding_error_rate_limited">被限流了。過幾分鐘再試。</string>
+    <string name="onboarding_error_endpoint">回應的格式不對,這條管道可能已經改版。</string>
+    <string name="onboarding_error_network">連不上對方,檢查一下網路。</string>
+    <string name="onboarding_error_generic">出了點問題,再試一次。</string>
+    <string name="onboarding_codex_instructions">用你有 Plus 或 Pro 方案的 ChatGPT 帳號登入。這讀的是 Codex 用量;網頁聊天沒有端點,那部分請用 provider 頁面的計數器。</string>
+    <string name="onboarding_codex_risk">這是 ChatGPT 的內部端點,沒有文件也沒有穩定性保證。Kizami 只讀用量數字,絕不代發 prompt。是否使用請自行判斷。</string>
+    <string name="onboarding_gemini_instructions">用有 AI Pro / Ultra 方案的 Google 帳號登入。Kizami 會在瀏覽器開 Google 自己的登入頁,登入後直接讀你的額度。不用在 app 裡輸入任何東西,之後也會維持登入。</string>
+    <string name="onboarding_gemini_risk">這是借用 Google Antigravity 工具的登入去讀額度,Google 的授權畫面會寫 Antigravity,不是 Kizami。Antigravity 條款明文禁止在第三方軟體使用它的 OAuth 憑證,違反可能停用你的 Antigravity 使用權(可申訴;條款稱不影響其他 Google 服務)。Kizami 只讀額度數字,絕不代發 prompt,憑證只留在這台裝置。是否使用請自行判斷。</string>
+    <string name="onboarding_sign_in">登入</string>
+    <string name="onboarding_login_title">登入 %1$s</string>
+    <string name="onboarding_login_loading">載入中…</string>
+    <string name="onboarding_login_close">取消</string>
+    <string name="onboarding_login_privacy">Kizami 看不到你的密碼——它只接住對方發回來的一次性授權碼,換成 token 存在這台裝置上。</string>
+    <string name="onboarding_error_oauth_denied">授權被拒絕或已過期,請重新登入一次。</string>
+    <string name="onboarding_error_oauth_changed">登入流程的回應跟預期不同,這家可能改過了。</string>
+    <string name="onboarding_oauth_waiting_title">等瀏覽器完成登入</string>
+    <string name="onboarding_oauth_waiting_body">已在瀏覽器開啟 %1$s 的登入頁。在那邊完成登入,Kizami 會自動接手。</string>
+    <string name="onboarding_oauth_paste_title">貼上授權碼</string>
+    <string name="onboarding_oauth_paste_body">登入完成後,%1$s 的頁面會顯示一組一次性授權碼,複製後貼回這裡。</string>
+    <string name="onboarding_oauth_paste_hint">授權碼</string>
+    <string name="onboarding_oauth_paste_confirm">確認</string>
+    <string name="onboarding_oauth_reopen">重新開啟登入頁</string>
+    <string name="onboarding_oauth_use_paste">登入頁顯示錯誤?改用貼授權碼</string>
+    <string name="onboarding_oauth_use_device">登入不了?改用代碼登入</string>
+    <string name="onboarding_keepalive_title">等待登入完成</string>
+    <string name="onboarding_keepalive_channel">登入進行中</string>
+    <string name="onboarding_error_no_browser">找不到可以開登入頁的瀏覽器。</string>
+    <string name="onboarding_error_google_denied">Google 沒有把這個帳號的存取權給我們。</string>
+    <string name="onboarding_error_port_busy">登入用的通訊埠被其他程式占用,關掉後再試一次。</string>
+    <string name="onboarding_web_sign_in_hint">照平常的方式登入,Kizami 讀到用量就會自動完成連接。</string>
+    <string name="onboarding_web_checking">正在讀取你的用量…</string>
+    <string name="onboarding_web_walking">正在頁面裡尋找用量…</string>
+    <string name="onboarding_web_no_usage">登入了,但這個帳號沒有可讀的用量。</string>
+    <string name="onboarding_web_endpoint_changed">拿到回應但看不懂,這條管道可能已經改版。</string>
+    <string name="onboarding_web_retryable">連不上用量端點,按「重新檢查」再試一次。</string>
+    <string name="onboarding_web_recheck">重新檢查</string>
+    <string name="onboarding_cookie_privacy">只用這個網站自己的 session,而且不會離開這台裝置。</string>
+    <string name="onboarding_device_title">輸入這組代碼</string>
+    <string name="onboarding_device_body">開啟 %1$s 的頁面並登入,輸入或確認這組代碼。Kizami 會自己接手,你可以隨時切換回來。</string>
+    <string name="onboarding_device_open">開啟頁面</string>
+    <string name="onboarding_device_copy">複製代碼</string>
+    <string name="onboarding_device_waiting">等待確認中 · 剩 %1$s</string>
+    <string name="onboarding_device_requesting_title">正在取得登入代碼</string>
+    <string name="onboarding_device_requesting_body">正在向 %1$s 要一組一次性代碼…</string>
+    <string name="onboarding_device_expired_title">代碼已過期</string>
+    <string name="onboarding_device_expired_body">沒有在時限內確認。再試一次會拿到新的代碼。</string>
+    <string name="onboarding_device_denied_title">登入被拒絕</string>
+    <string name="onboarding_device_denied_body">這次請求在登入頁面被拒絕了。</string>
+    <string name="onboarding_device_failed_title">登入沒有完成</string>
+    <string name="onboarding_device_failed_body">對方的回應顯示在下面。可以再試一次,或改用瀏覽器登入。</string>
+    <string name="onboarding_device_retry">再試一次</string>
+    <string name="onboarding_device_use_browser">改用瀏覽器登入</string>
+    <string name="onboarding_blocked">暫停使用:Google 官方條款不允許第三方 app 使用 Antigravity 的登入。</string>
+</resources>

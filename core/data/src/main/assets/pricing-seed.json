@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-23",
+  "note": "研究基準日 2026-10-23。confidence=low 的在 UI 上必須標「參考價」。發版前重驗。",
+  "api_prices": [
+    {
+      "vendor": "anthropic",
+      "model_id": "claude-opus-5",
+      "display_name": "Claude Opus 5",
+      "match_patterns": ["claude-opus-5*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 5.0, "cached_input": 0.5, "output": 25.0 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "anthropic",
+      "model_id": "claude-sonnet-5",
+      "display_name": "Claude Sonnet 5",
+      "match_patterns": ["claude-sonnet-5*"],
+      "tiers": [
+        { "effective_from": "2025-01-01", "input": 2.0, "cached_input": 0.2, "output": 10.0 },
+        { "effective_from": "2026-09-01", "input": 3.0, "cached_input": 0.3, "output": 15.0 }
+      ],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "anthropic",
+      "model_id": "claude-haiku-4-5",
+      "display_name": "Claude Haiku 4.5",
+      "match_patterns": ["claude-haiku-4-5*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 1.0, "cached_input": 0.1, "output": 5.0 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "openai",
+      "model_id": "gpt-5.6-sol",
+      "display_name": "GPT-5.6 Sol",
+      "match_patterns": ["gpt-5.6-sol*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 2.5, "cached_input": 0.25, "output": 15.0 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "openai",
+      "model_id": "gpt-5.6-terra",
+      "display_name": "GPT-5.6 Terra",
+      "match_patterns": ["gpt-5.6-terra*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 1.25, "cached_input": 0.125, "output": 7.5 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "openai",
+      "model_id": "gpt-5.6-luna",
+      "display_name": "GPT-5.6 Luna",
+      "match_patterns": ["gpt-5.6-luna*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 0.5, "cached_input": 0.05, "output": 3.0 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "openai",
+      "model_id": "gpt-5.4-mini",
+      "display_name": "GPT-5.4 mini",
+      "match_patterns": ["gpt-5.4-mini*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 0.375, "cached_input": 0.0375, "output": 2.25 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "google",
+      "model_id": "gemini-3.1-pro",
+      "display_name": "Gemini 3.1 Pro",
+      "match_patterns": ["gemini-3.1-pro*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 2.0, "cached_input": 0.2, "output": 12.0 }],
+      "note": "≤200K context。超過 200K 為 4.00 / 0.40 / 18.00",
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "google",
+      "model_id": "gemini-3.6-flash",
+      "display_name": "Gemini 3.6 Flash",
+      "match_patterns": ["gemini-3.6-flash*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 1.5, "cached_input": null, "output": 7.5 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "xai",
+      "model_id": "grok-4.5",
+      "display_name": "Grok 4.5",
+      "match_patterns": ["grok-4.5*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 2.0, "cached_input": 0.3, "output": 6.0 }],
+      "note": "短 context 價。長 context 全量加倍。",
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "xai",
+      "model_id": "grok-4.3",
+      "display_name": "Grok 4.3",
+      "match_patterns": ["grok-4.3*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 1.25, "cached_input": 0.2, "output": 2.5 }],
+      "verified_at": "2026-07-27"
+    },
+    {
+      "vendor": "google",
+      "model_id": "gemini-3-pro",
+      "display_name": "Gemini 3 Pro",
+      "match_patterns": ["gemini-3-pro*", "gemini-3.0-pro*"],
+      "tiers": [{ "effective_from": "2025-01-01", "input": 1.25, "cached_input": 0.31, "output": 10.0 }],
+      "verified_at": "2026-07-27"
+    }
+  ],
+  "subscription_plans": [
+    { "provider": "claude", "plan_id": "pro", "display_name": "Pro", "monthly_usd": 20, "confidence": "high" },
+    { "provider": "claude", "plan_id": "max_5x", "display_name": "Max 5x", "monthly_usd": 100, "confidence": "medium" },
+    { "provider": "claude", "plan_id": "max_20x", "display_name": "Max 20x", "monthly_usd": 200, "confidence": "medium" },
+
+    { "provider": "chatgpt", "plan_id": "go", "display_name": "Go", "monthly_usd": 8, "confidence": "medium", "note": "美國價;多數來源一致,其他地區價格不同" },
+    { "provider": "chatgpt", "plan_id": "plus", "display_name": "Plus", "monthly_usd": 20, "confidence": "high" },
+    { "provider": "chatgpt", "plan_id": "pro", "display_name": "Pro 200", "monthly_usd": 200, "confidence": "medium", "note": "Pro 200;價格不變;新訂閱者用量低於舊版,既有訂閱者保留原額度;僅月付" },
+    { "provider": "chatgpt", "plan_id": "pro_100", "display_name": "Pro 100", "monthly_usd": 100, "confidence": "medium", "note": "2026-04 推出;僅月付" },
+    { "provider": "chatgpt", "plan_id": "pro_500", "display_name": "Pro 500", "monthly_usd": 500, "confidence": "medium", "note": "2026-09-29 推出;唯一含 Ultrafast 的 Pro 檔;僅月付" },
+
+    { "provider": "gemini", "plan_id": "ai_plus", "display_name": "AI Plus", "monthly_usd": 7.99, "confidence": "low", "note": "來源衝突 $4.99–7.99" },
+    { "provider": "gemini", "plan_id": "ai_pro", "display_name": "AI Pro", "monthly_usd": 19.99, "confidence": "high" },
+    { "provider": "gemini", "plan_id": "ai_ultra", "display_name": "AI Ultra", "monthly_usd": 99.99, "confidence": "low", "note": "另有 $199.99–249.99 檔" },
+
+    { "provider": "grok", "plan_id": "supergrok", "display_name": "SuperGrok", "monthly_usd": 30, "confidence": "low", "note": "舊方案,僅既有訂閱者可保留;$30 價格來自第三方,官方頁未列" },
+    { "provider": "grok", "plan_id": "supergrok_heavy", "display_name": "SuperGrok Heavy", "monthly_usd": 300, "confidence": "low", "note": "來源價格衝突($99–$300),暫保留 $300" },
+    { "provider": "grok", "plan_id": "x_premium_plus", "display_name": "X Premium+", "monthly_usd": 40, "confidence": "low", "note": "價格來自第三方新聞報導,官方頁未列" },
+
+    { "provider": "grok", "plan_id": "x_subscription_plus", "display_name": "X Subscription Plus", "monthly_usd": 8, "confidence": "high", "note": "X Subscription 方案,來源 x.ai/news/x-subscription;上線日期 2026-10-12 來自第三方報導" },
+    { "provider": "grok", "plan_id": "x_subscription_premium", "display_name": "X Subscription Premium", "monthly_usd": 30, "confidence": "high", "note": "X Subscription 方案,來源 x.ai/news/x-subscription;上線日期 2026-10-12 來自第三方報導" },
+    { "provider": "grok", "plan_id": "x_subscription_super", "display_name": "X Subscription Super", "monthly_usd": 100, "confidence": "high", "note": "X Subscription 方案,來源 x.ai/news/x-subscription;上線日期 2026-10-12 來自第三方報導" },
+    { "provider": "grok", "plan_id": "x_subscription_ultra", "display_name": "X Subscription Ultra", "monthly_usd": 200, "confidence": "high", "note": "X Subscription 方案,來源 x.ai/news/x-subscription;上線日期 2026-10-12 來自第三方報導" }
+  ]
+}
