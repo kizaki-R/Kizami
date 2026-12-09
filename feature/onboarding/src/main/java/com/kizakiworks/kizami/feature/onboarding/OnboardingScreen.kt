@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +84,15 @@ fun OnboardingScreen(
             onBack = onBack
         )
 
+        // device code 沒有 redirect,瀏覽器不會問「要不要回 Kizami」:token 一到手就自己回前景
+        var waitedForDeviceCode by remember { mutableStateOf(false) }
+        LaunchedEffect(state.login, state.status) {
+            if (state.login is LoginFlow.DeviceCode) waitedForDeviceCode = true
+            if (waitedForDeviceCode && state.login == null && state.status == ConnectStatus.Testing) {
+                waitedForDeviceCode = false
+                bringAppToFront(context)
+            }
+        }
         // 授權期間人在瀏覽器裡,要擋住系統把背景的我們凍結
         val awaitingBrowser = state.login is LoginFlow.Loopback ||
             state.login is LoginFlow.PasteCode ||

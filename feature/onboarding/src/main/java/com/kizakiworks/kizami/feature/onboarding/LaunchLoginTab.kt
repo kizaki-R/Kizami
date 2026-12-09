@@ -32,3 +32,19 @@ internal fun launchLoginTab(context: Context, url: String): Boolean {
         context.startActivity(Intent(Intent.ACTION_VIEW, uri))
     }.isSuccess
 }
+
+/**
+ * device code 授權完成後,自己把 app 拉回前景。
+ *
+ * Claude / Codex 走 loopback,瀏覽器會在成功頁問「要不要回到 Kizami」;device code 沒有
+ * redirect,使用者在 xAI 頁面按完確認後就停在瀏覽器,得自己切回來。app 這時已經輪詢到 token,
+ * 直接把既有畫面帶到前景(singleTask,登入狀態不動)補上同樣的銜接。
+ *
+ * 系統可能因為背景啟動限制而不放行,那時什麼也不會發生,使用者自己切回來就好,
+ * 所以失敗不當成錯誤。
+ */
+internal fun bringAppToFront(context: Context) {
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    runCatching { context.startActivity(intent) }
+}
