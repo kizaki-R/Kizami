@@ -4,6 +4,8 @@ import com.kizakiworks.kizami.core.database.GaugeDatabase
 import com.kizakiworks.kizami.core.database.ManualEntryEntity
 import com.kizakiworks.kizami.core.database.UsageSnapshotEntity
 import com.kizakiworks.kizami.core.datastore.SettingsStore
+import com.kizakiworks.kizami.core.datastore.SyncInterval
+import com.kizakiworks.kizami.core.datastore.ThemeMode
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import java.time.Instant
@@ -161,6 +163,8 @@ class BackupRepository(
             settings.setWifiOnly(dto.wifiOnly)
             settings.setNotify80(dto.notify80)
             settings.setNotify95(dto.notify95)
+            settings.setSyncInterval(SyncInterval.fromMinutes(dto.syncMinutes))
+            ThemeMode.entries.firstOrNull { it.name == dto.theme }?.let { settings.setTheme(it) }
             // 舊備份沒有這個欄位(null)就不動現有設定;陌生的值經 fromStored 退回預設,不會讓匯入失敗
             dto.usageDisplay?.let { settings.setUsageDisplay(UsageDisplay.fromStored(it)) }
         }

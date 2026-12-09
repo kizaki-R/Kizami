@@ -1,5 +1,10 @@
 package com.kizakiworks.kizami.core.designsystem.component
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.PowerManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -9,6 +14,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
@@ -25,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 import kotlin.math.PI
 import kotlin.math.cos
@@ -81,7 +88,7 @@ private val Anchors = listOf(
  * 而 Modifier.blur 每幀都要跑 RenderEffect,整頁背景用它很耗電。
  *
  * 四團光會緩慢來回旋轉。為了省電:光自己一層 graphicsLayer,
- * 轉動時不重錄上面的畫面內容;環境光關閉或系統停用動畫時不跑。
+ * 轉動時不重錄上面的畫面內容;環境光關閉、系統停用動畫或省電模式開啟時不跑。
  *
  * @param glows 依左上、右上、左下、右下排列的光暈色;null = 那個角落空著,全空 = 純黑底(環境光關)。
  */
@@ -93,7 +100,8 @@ fun GaugeBackground(
 ) {
     val colors = GaugeTheme.colors
     val slots = Anchors.indices.map { glowSlot(glows.getOrNull(it)) }
-    val seconds = swingSeconds(running = glows.any { it != null })
+    val powerSave = powerSaveMode()
+    val seconds = swingSeconds(running = glows.any { it != null } && !powerSave)
 
     Box(
         modifier = modifier
@@ -137,6 +145,25 @@ fun GaugeBackground(
         )
         content()
     }
+}
+
+/** 系統省電模式。開著時背景停在原位,光暈照樣顯示。 */
+@Composable
+private fun powerSaveMode(): Boolean {
+    val context = LocalContext.current
+    val power = remember(context) { context.getSystemService(PowerManager::class.java) }
+    var saving by remember { mutableStateOf(power?.isPowerSaveMode == true) }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                saving = power?.isPowerSaveMode == true
+            }
+        }
+        context.registerReceiver(receiver, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
+        saving = power?.isPowerSaveMode == true
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    return saving
 }
 
 /** 旋轉用的時間軸(秒)。畫面進背景時 frame clock 會停,迴圈跟著停。 */

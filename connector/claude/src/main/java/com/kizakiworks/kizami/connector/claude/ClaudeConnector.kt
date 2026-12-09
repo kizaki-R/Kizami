@@ -110,8 +110,7 @@ class ClaudeConnector(
         private const val ANTHROPIC_BETA_OAUTH = "oauth-2025-04-20"
         private const val SAMPLE = 160
 
-        private const val USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Chrome/131.0.0.0 Mobile Safari/537.36"
+        /** 誠實表明身分:這是第三方的唯讀用量工具,不假冒瀏覽器或官方客戶端。 */
+        private const val USER_AGENT = "Kizami (unofficial usage viewer; Android)"
     }
 }

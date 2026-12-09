@@ -2,43 +2,39 @@ package com.kizakiworks.kizami.core.security
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import com.kizakiworks.kizami.core.model.Credentials
 import com.kizakiworks.kizami.core.model.ProviderId
+import java.security.KeyStore
 import java.time.Instant
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * 憑證的唯一出入口。Keystore master key + EncryptedSharedPreferences,
+ * 憑證的唯一出入口。值用 Android Keystore 裡的 AES-256-GCM 金鑰加密後存 SharedPreferences,
  * key = providerId。**這裡的東西不進 Room、不進 log、不進 git、不出裝置。**
  */
 class CredentialStore(context: Context) {
 
     private val prefs: SharedPreferences by lazy {
-        val appContext = context.applicationContext
-        val masterKey = MasterKey.Builder(appContext)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-        EncryptedSharedPreferences.create(
-            appContext,
-            FILE_NAME,
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
+        context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
     }
+
+    private val secretKey: SecretKey by lazy { loadOrCreateKey() }
 
     private val json = Json { ignoreUnknownKeys = true }
 
     fun save(provider: ProviderId, credentials: Credentials) {
         val encoded = json.encodeToString(CredentialDto.serializer(), credentials.toDto())
-        prefs.edit().putString(provider.key, encoded).apply()
+        prefs.edit().putString(provider.key, AesGcmBox.seal(secretKey, provider.key, encoded)).apply()
     }
 
     fun load(provider: ProviderId): Credentials? {
-        val raw = prefs.getString(provider.key, null) ?: return null
+        val sealed = prefs.getString(provider.key, null) ?: return null
+        val raw = AesGcmBox.open(secretKey, provider.key, sealed) ?: return null
         return runCatching { json.decodeFromString(CredentialDto.serializer(), raw).toModel() }.getOrNull()
     }
 
@@ -53,6 +49,27 @@ class CredentialStore(context: Context) {
 
     private companion object {
         const val FILE_NAME = "gauge_credentials"
+        const val KEYSTORE = "AndroidKeyStore"
+        const val KEY_ALIAS = "kizami_credentials"
+        const val KEY_BITS = 256
+
+        // 鎖放在 companion:兩個實例同時第一次存取時,後產的金鑰會蓋掉前一把
+        fun loadOrCreateKey(): SecretKey = synchronized(this) {
+            val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+            store.getKey(KEY_ALIAS, null) as? SecretKey ?: KeyGenerator
+                .getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
+                .apply {
+                    init(
+                        KeyGenParameterSpec
+                            .Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                            .setKeySize(KEY_BITS)
+                            .build()
+                    )
+                }
+                .generateKey()
+        }
     }
 }
 

@@ -2,6 +2,7 @@ package com.kizakiworks.kizami.core.oauth
 
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -117,6 +118,15 @@ class ClaudeLoginConfigTest {
         assertEquals("true", fallback.extraAuthParams["code"])
         assertEquals(OAuthProviders.CLAUDE.clientId, fallback.clientId)
         assertEquals(OAuthProviders.CLAUDE.tokenUrl, fallback.tokenUrl)
+    }
+
+    @Test
+    fun `只要求讀用量需要的權限`() {
+        assertEquals(listOf("user:profile"), OAuthProviders.CLAUDE.scopes)
+        assertEquals(listOf("user:profile"), OAuthProviders.CLAUDE.pasteFallback!!.scopes)
+        // 能代發請求或建 API key 的權限一律不要
+        assertFalse("api:access" in OAuthProviders.GROK.scopes)
+        assertNull(OAuthProviders.GROK.extraAuthParams["referrer"])
     }
 }
 

@@ -189,7 +189,7 @@ class GeminiOAuthConnector(
     /** 兩項都是加分項:任何失敗都回空的,不拖累用量。 */
     private suspend fun loadAccount(token: String): Account {
         for (host in hosts) {
-            val request = post(host + LOAD_CODE_ASSIST_PATH, token, LOAD_CODE_ASSIST_BODY, USER_AGENT_CLIENT)
+            val request = post(host + LOAD_CODE_ASSIST_PATH, token, LOAD_CODE_ASSIST_BODY)
             val reply = client.executeAny(request) as? HttpResponseOutcome.Response
             if (reply != null && reply.code in 200..299) {
                 return Account(GeminiQuotaParser.planName(reply.body), projectIdOf(reply.body))
@@ -203,18 +203,18 @@ class GeminiOAuthConnector(
     private suspend fun askSummary(host: String, token: String, project: String?): HttpResponseOutcome {
         if (project != null) {
             val body = buildJsonObject { put("project", project) }.toString()
-            val outcome = client.executeAny(post(host + SUMMARY_PATH, token, body, USER_AGENT_QUOTA))
+            val outcome = client.executeAny(post(host + SUMMARY_PATH, token, body))
             if (outcome !is HttpResponseOutcome.Response || outcome.code !in PROJECT_REJECTED) return outcome
         }
-        return client.executeAny(post(host + SUMMARY_PATH, token, "{}", USER_AGENT_QUOTA))
+        return client.executeAny(post(host + SUMMARY_PATH, token, "{}"))
     }
 
-    private fun post(url: String, token: String, body: String, userAgent: String): Request =
+    private fun post(url: String, token: String, body: String): Request =
         Request.Builder()
             .url(url)
             .header("Authorization", "Bearer $token")
             .header("Accept", "application/json")
-            .header("User-Agent", userAgent)
+            .header("User-Agent", USER_AGENT)
             .post(body.toRequestBody(JSON))
             .build()
 
@@ -239,8 +239,8 @@ class GeminiOAuthConnector(
 
         private val PROJECT_REJECTED = setOf(400, 403, 404)
 
-        private const val USER_AGENT_QUOTA = "antigravity"
-        private const val USER_AGENT_CLIENT = "antigravity/2.24.0 (aidev_client; os_type=android; arch=arm64)"
+        /** 誠實表明身分,不假冒 Antigravity 客戶端。 */
+        private const val USER_AGENT = "Kizami (unofficial usage viewer; Android)"
 
         /** 登入畫面要顯示的原文長度(任務指定約 600 字)。 */
         const val SAMPLE_CHARS = 600

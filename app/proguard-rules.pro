@@ -48,12 +48,6 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 
-# ── Tink(security-crypto 的底層)────────────────────────────────────────
-# Tink 的 class 檔引用了 ErrorProne 的註解,但那些註解是 compile-only、
-# 不會進 runtime classpath。純粹是缺註解,不影響行為。
--dontwarn com.google.errorprone.annotations.**
--dontwarn javax.annotation.**
-
 # ── 專案自己的模型 ─────────────────────────────────────────────────────────
 # enum 的 valueOf() 在讀 Room 欄位與偏好設定時是靠字串反查的。
 -keepclassmembers enum com.kizakiworks.kizami.** {

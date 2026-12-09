@@ -18,6 +18,12 @@ import com.kizakiworks.kizami.core.model.TokenRequestStyle
 object OAuthProviders {
 
     /**
+     * 只讀用量,所以只要 `user:profile`(用量端點要的那一個)。CLI 另外要的
+     * `user:inference`、`org:create_api_key` 能代發請求、建 API key,這個 app 不該拿到。
+     */
+    private val CLAUDE_SCOPES = listOf("user:profile")
+
+    /**
      * Claude Code 的 OAuth client。**主流程 = loopback 全自動**,跟 Codex 同一套:
      * Claude Code CLI 桌機版登入時就是起本機 server 聽 `localhost:54545/callback`,
      * 我們在裝置上重現同一件事——瀏覽器授權完直接彈回 app,使用者不碰任何字串。
@@ -38,7 +44,7 @@ object OAuthProviders {
         tokenUrl = "https://console.anthropic.com/v1/oauth/token",
         redirectUri = "http://localhost:54545/callback",
         redirectPrefix = "http://localhost:54545/callback",
-        scopes = listOf("org:create_api_key", "user:profile", "user:inference"),
+        scopes = CLAUDE_SCOPES,
         tokenStyle = TokenRequestStyle.JSON,
         pasteFallback = OAuthConfig(
             clientId = "9d1c250a-e61b-44d9-88ed-5944d1962f5e",
@@ -46,7 +52,7 @@ object OAuthProviders {
             tokenUrl = "https://console.anthropic.com/v1/oauth/token",
             redirectUri = "https://platform.claude.com/oauth/code/callback",
             redirectPrefix = "https://platform.claude.com/oauth/code/callback",
-            scopes = listOf("org:create_api_key", "user:profile", "user:inference"),
+            scopes = CLAUDE_SCOPES,
             extraAuthParams = mapOf("code" to "true"),
             tokenStyle = TokenRequestStyle.JSON,
             verified = false
@@ -111,9 +117,10 @@ object OAuthProviders {
         tokenUrl = "https://auth.x.ai/oauth2/token",
         redirectUri = "http://127.0.0.1:56121/callback",
         redirectPrefix = "http://127.0.0.1:56121/callback",
-        scopes = listOf("openid", "profile", "email", "offline_access", "grok-cli:access", "api:access"),
-        // hermes-agent 相容參數:兩個開源實作都帶這兩個
-        extraAuthParams = mapOf("referrer" to "hermes-agent", "plan" to "generic"),
+        // `api:access` 是呼叫模型 API 的權限,讀用量不需要,刻意不要
+        scopes = listOf("openid", "profile", "email", "offline_access", "grok-cli:access"),
+        // 開源實作另外帶 `referrer=hermes-agent`,那是自稱別的軟體,不帶
+        extraAuthParams = mapOf("plan" to "generic"),
         discoveryUrl = "https://auth.x.ai/.well-known/openid-configuration",
         // 手機上 auth.x.ai 不自動跳 loopback,而是顯示授權碼要使用者貼回來。
         // 所以直接走貼碼框,不要卡在空等 loopback 的對話框

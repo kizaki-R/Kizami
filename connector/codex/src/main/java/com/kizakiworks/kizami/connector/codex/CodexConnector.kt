@@ -61,9 +61,8 @@ class CodexConnector(
             .url(USAGE_URL)
             .header("Authorization", "Bearer $token")
             .header("Accept", "application/json")
-            // Codex 桌面版每次都送的兩個;端點拿它們認客戶端,少了回應形狀會不一樣,照抄
+            // 協定用的 beta 旗標,少了回應形狀會不一樣。不送 `originator`:那是官方桌面版的自我介紹,不是我們
             .header("OpenAI-Beta", "codex-1")
-            .header("originator", "Codex Desktop")
             .header("User-Agent", USER_AGENT)
         // 帳號 id 從 token 的 JWT payload 取(個人帳號可能沒有 → 不送這個 header)
         CodexSessionParser.accountIdFromToken(token)?.let { builder.header(HEADER_ACCOUNT_ID, it) }
@@ -96,7 +95,7 @@ class CodexConnector(
         private const val HEADER_ACCOUNT_ID = "ChatGPT-Account-ID"
         private const val SAMPLE = 120
 
-        private const val USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+        /** 誠實表明身分:這是第三方的唯讀用量工具,不假冒瀏覽器或官方客戶端。 */
+        private const val USER_AGENT = "Kizami (unofficial usage viewer; Android)"
     }
 }

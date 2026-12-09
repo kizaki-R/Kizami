@@ -72,7 +72,8 @@ class CodexConnectorTest {
         assertEquals("/backend-api/wham/usage", req.url.encodedPath)
         assertEquals("Bearer ${tokenWithAccount("acc_01JQZ8")}", req.header("Authorization"))
         assertEquals("codex-1", req.header("OpenAI-Beta"))
-        assertEquals("Codex Desktop", req.header("originator"))
+        assertEquals(null, req.header("originator"))
+        assertEquals(false, req.header("User-Agent")!!.startsWith("Mozilla"))
     }
 
     @Test
