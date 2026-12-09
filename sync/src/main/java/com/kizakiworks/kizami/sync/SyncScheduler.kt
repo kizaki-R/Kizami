@@ -22,10 +22,13 @@ object SyncScheduler {
     private const val ONE_SHOT_WORK = "gauge_manual_sync"
     private const val CLEANUP_WORK = "gauge_cleanup"
 
-    fun schedule(context: Context, interval: SyncInterval, wifiOnly: Boolean) {
+    /** WorkManager 的週期工作最短就是 15 分鐘;更短的間隔(5 分)只有常駐服務的迴圈做得到。 */
+    private const val WORK_MIN_MINUTES = 15L
+
+    fun schedule(context: Context, autoSync: Boolean, interval: SyncInterval, wifiOnly: Boolean) {
         val workManager = WorkManager.getInstance(context)
 
-        if (interval == SyncInterval.MANUAL) {
+        if (!autoSync) {
             workManager.cancelUniqueWork(PERIODIC_WORK)
             return
         }
@@ -37,7 +40,7 @@ object SyncScheduler {
             .build()
 
         val request = PeriodicWorkRequestBuilder<SyncWorker>(
-            interval.minutes.toLong(),
+            maxOf(interval.minutes.toLong(), WORK_MIN_MINUTES),
             TimeUnit.MINUTES
         ).setConstraints(constraints).build()
 

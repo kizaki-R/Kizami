@@ -29,8 +29,6 @@ class DataGraph private constructor(context: Context) {
 
     val subscriptions: SubscriptionRepository by lazy { SubscriptionRepository(database) }
 
-    val pricing: PricingRepository by lazy { PricingRepository(appContext) }
-
     val counters: MessageCounterRepository by lazy {
         MessageCounterRepository(CounterStore(appContext), usage)
     }

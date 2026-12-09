@@ -17,9 +17,36 @@ class SubscriptionRepository(db: GaugeDatabase) {
     fun observeMonthlyTotalUsd(): Flow<Double> =
         observeAll().map { subs -> subs.filter { it.enabled }.sumOf { it.monthlyPriceUsd } }
 
+    /**
+     * 每個要顯示的 provider 都有一筆訂閱,月費預設 [DEFAULT_MONTHLY_USD],使用者自己改。
+     * 不內建價格表:各家方案、地區與稅金一直在變,打包進去的數字很快就過時,
+     * 而這個數字直接決定總額——與其放一個會錯的,不如放一個明顯是預設值、讓人去改的。
+     * 已經有紀錄的(包含使用者關掉計入的)不動。
+     */
+    suspend fun ensureDefaults(providers: Collection<ProviderId>) {
+        val existing = dao.all().map { it.provider }.toSet()
+        providers.filter { it.key !in existing }.forEach {
+            upsert(
+                Subscription(
+                    provider = it,
+                    planId = CUSTOM_PLAN_ID,
+                    planName = "",
+                    monthlyPriceUsd = DEFAULT_MONTHLY_USD,
+                    billingDay = null,
+                    enabled = true
+                )
+            )
+        }
+    }
+
     suspend fun upsert(subscription: Subscription) = dao.upsert(subscription.toEntity())
 
     suspend fun delete(provider: ProviderId) = dao.delete(provider.key)
 
     suspend fun all(): List<Subscription> = dao.all().mapNotNull { it.toModel() }
+
+    companion object {
+        const val DEFAULT_MONTHLY_USD = 20.0
+        const val CUSTOM_PLAN_ID = "custom"
+    }
 }

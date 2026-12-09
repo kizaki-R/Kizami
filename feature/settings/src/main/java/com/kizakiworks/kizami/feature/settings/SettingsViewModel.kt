@@ -45,7 +45,6 @@ enum class TransferStatus {
 data class SettingsUiState(
     val settings: GaugeSettings = GaugeSettings(),
     val providers: List<ProviderSettingRow> = emptyList(),
-    val pricingGeneratedAt: String = "",
     val transfer: TransferStatus = TransferStatus.NONE,
     val importedCounts: Triple<Int, Int, Int>? = null
 )
@@ -54,9 +53,8 @@ class SettingsViewModel(
     private val appContext: Context,
     private val graph: DataGraph,
     private val registry: ConnectorRegistry,
-    private val onSyncSettingsChanged: (SyncInterval, Boolean) -> Unit,
-    /** keepAlive 開關切換後,由 :app 去 start/stop 前景服務(feature 不認識 :sync)。 */
-    private val onKeepAliveChanged: (Boolean) -> Unit,
+    /** 同步相關設定(自動同步、間隔、僅 Wi-Fi、常駐)改了之後,由 :app 去重排程與起停前景服務(feature 不認識 :sync)。 */
+    private val onSyncSettingsChanged: (GaugeSettings) -> Unit,
     /** 「顯示邏輯」切換後,由 :app 去重繪桌面 widget(feature 不認識 :widget)。 */
     private val onUsageDisplayChanged: suspend () -> Unit
 ) : ViewModel() {
@@ -82,7 +80,6 @@ class SettingsViewModel(
                     state = states[provider] ?: ProviderState(provider)
                 )
             },
-            pricingGeneratedAt = graph.pricing.generatedAt,
             transfer = transferStatus,
             importedCounts = counts
         )
@@ -96,21 +93,24 @@ class SettingsViewModel(
         graph.settings.moveProvider(provider, delta)
     }
 
+    fun setAutoSync(value: Boolean) = launch {
+        graph.settings.setAutoSync(value)
+        onSyncSettingsChanged(graph.settings.current())
+    }
+
     fun setSyncInterval(interval: SyncInterval) = launch {
         graph.settings.setSyncInterval(interval)
-        val current = graph.settings.current()
-        onSyncSettingsChanged(interval, current.wifiOnly)
+        onSyncSettingsChanged(graph.settings.current())
     }
 
     fun setWifiOnly(value: Boolean) = launch {
         graph.settings.setWifiOnly(value)
-        val current = graph.settings.current()
-        onSyncSettingsChanged(current.syncInterval, value)
+        onSyncSettingsChanged(graph.settings.current())
     }
 
     fun setKeepAlive(value: Boolean) = launch {
         graph.settings.setKeepAlive(value)
-        onKeepAliveChanged(value)
+        onSyncSettingsChanged(graph.settings.current())
     }
 
     fun setTheme(mode: ThemeMode) = launch { graph.settings.setTheme(mode) }
@@ -181,12 +181,11 @@ class SettingsViewModel(
         private val appContext: Context,
         private val graph: DataGraph,
         private val registry: ConnectorRegistry,
-        private val onSyncSettingsChanged: (SyncInterval, Boolean) -> Unit,
-        private val onKeepAliveChanged: (Boolean) -> Unit,
+        private val onSyncSettingsChanged: (GaugeSettings) -> Unit,
         private val onUsageDisplayChanged: suspend () -> Unit
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            SettingsViewModel(appContext, graph, registry, onSyncSettingsChanged, onKeepAliveChanged, onUsageDisplayChanged) as T
+            SettingsViewModel(appContext, graph, registry, onSyncSettingsChanged, onUsageDisplayChanged) as T
     }
 }

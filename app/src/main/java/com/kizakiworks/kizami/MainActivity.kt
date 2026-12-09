@@ -49,16 +49,14 @@ class MainActivity : ComponentActivity() {
             val settings by graph.settings.settings.collectAsState(initial = GaugeSettings())
 
             // 環境光的顏色在這裡算好往下傳:MIDNIGHT = 環境光關 = 四角全空 = 純黑底。
-            // 沒顯示的 provider 讓它的角落空著,其他家不遞補
+            // 四個角落照使用者的排序依序取色:排在第一的 provider 佔左上,拖動卡片順序,背景跟著換色
+            // (GaugeBackground 內部會把顏色漸變過去)。沒啟用的 provider 不佔角落
             val ambientOff = settings.theme == ThemeMode.MIDNIGHT
             val glows = remember(settings.visibleProviders, ambientOff) {
-                // 角落照預設排序分配,不跟使用者的排序走:拖一下卡片順序整個背景就換色
-                ProviderCatalog.defaultOrder.map { id ->
-                    if (ambientOff || id !in settings.visibleProviders) {
-                        null
-                    } else {
-                        Color(ProviderCatalog.brand(id).glowColor)
-                    }
+                if (ambientOff) {
+                    emptyList()
+                } else {
+                    settings.visibleProviders.map { Color(ProviderCatalog.brand(it).glowColor) }
                 }
             }
 

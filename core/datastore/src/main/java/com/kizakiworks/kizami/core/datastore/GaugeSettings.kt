@@ -5,21 +5,17 @@ import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import java.time.Duration
 
+/** 自動同步的間隔。「關閉」不在這裡,是獨立的 [GaugeSettings.autoSync] 開關。 */
 enum class SyncInterval(val minutes: Int) {
+    MIN_5(5),
     MIN_15(15),
     MIN_30(30),
-    MIN_60(60),
-    MANUAL(0);
+    MIN_60(60);
 
     val duration: Duration get() = Duration.ofMinutes(minutes.toLong())
 
-    /**
-     * 判斷資料「過期」用的基準。MANUAL 的間隔是 0,拿它當基準會把所有資料都判成過期,所以退回 60 分鐘。
-     * 儀表板與詳情頁共用這一個定義——兩頁對同一個數字說「舊了 / 沒舊」不一致,比都不標還糟。
-     */
-    val freshnessBase: Duration get() = if (this == MANUAL) Duration.ofMinutes(60) else duration
-
     companion object {
+        /** 認不得的值(含舊版「手動」存的 0)退回 30 分。 */
         fun fromMinutes(m: Int): SyncInterval = entries.firstOrNull { it.minutes == m } ?: MIN_30
     }
 }
@@ -38,6 +34,8 @@ enum class CardDensity {
 }
 
 data class GaugeSettings(
+    /** 自動同步總開關。關掉就完全不在背景抓,只剩手動刷新;[syncInterval] 保留著,重新打開時沿用。 */
+    val autoSync: Boolean = true,
     val syncInterval: SyncInterval = SyncInterval.MIN_30,
     val wifiOnly: Boolean = false,
     val theme: ThemeMode = ThemeMode.OBSIDIAN,
@@ -61,7 +59,21 @@ data class GaugeSettings(
      */
     val usageDisplay: UsageDisplay = UsageDisplay.USED
 ) {
+    /**
+     * 判斷資料「過期」用的基準。自動同步關掉時間隔沒有意義,拿 0 當基準會把所有資料都判成過期,
+     * 所以退回 60 分鐘。儀表板與詳情頁共用這一個定義——兩頁對同一個數字說「舊了 / 沒舊」
+     * 不一致,比都不標還糟。
+     */
+    val freshnessBase: Duration get() = if (autoSync) syncInterval.duration else Duration.ofMinutes(MANUAL_FRESHNESS_MINUTES)
+
+    /** 背景常駐服務該不該跑:要自動同步,而且使用者沒關掉常駐。 */
+    val runsMonitorService: Boolean get() = onboarded && autoSync && keepAliveService
+
     /** 依使用者排序 + 只留啟用的。 */
     val visibleProviders: List<ProviderId>
         get() = providerOrder.filter { it in enabledProviders }
+
+    private companion object {
+        const val MANUAL_FRESHNESS_MINUTES = 60L
+    }
 }

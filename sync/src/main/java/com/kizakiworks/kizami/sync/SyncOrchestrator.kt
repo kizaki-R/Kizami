@@ -6,7 +6,6 @@ import com.kizakiworks.kizami.connector.api.ConnectorResult
 import com.kizakiworks.kizami.connector.api.UsageConnector
 import com.kizakiworks.kizami.connector.api.errorKey
 import com.kizakiworks.kizami.core.data.DataGraph
-import com.kizakiworks.kizami.core.data.recordDetectedPlan
 import com.kizakiworks.kizami.core.model.Credentials
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.SourceTier
@@ -92,10 +91,6 @@ class SyncOrchestrator(
                     Outcome.Skipped("no_data")
                 } else {
                     graph.usage.record(result.value)
-                    // 方案等級是跟這批用量同一份回應讀到的,順路寫進 subscriptions 表。
-                    // 使用者自己選過的方案不會被動到,規則在 DetectedPlan
-                    result.value.firstNotNullOfOrNull { it.planName }
-                        ?.let { graph.recordDetectedPlan(provider, it) }
                     graph.providerState.recordSuccess(provider, at)
                     Outcome.Updated
                 }

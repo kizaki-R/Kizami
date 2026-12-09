@@ -80,6 +80,7 @@ fun SettingsScreen(
     onToggleProvider: (ProviderId, Boolean) -> Unit,
     onMoveProvider: (ProviderId, Int) -> Unit,
     onOpenProviderSetup: (ProviderId) -> Unit,
+    onSetAutoSync: (Boolean) -> Unit,
     onSetInterval: (SyncInterval) -> Unit,
     onSetUsageDisplay: (UsageDisplay) -> Unit,
     onSetWifiOnly: (Boolean) -> Unit,
@@ -153,7 +154,17 @@ fun SettingsScreen(
 
         item(key = "general") {
             SettingsSection(stringResource(R.string.settings_section_general)) {
-                IntervalPicker(state.settings.syncInterval, onSetInterval)
+                SwitchRow(
+                    title = stringResource(R.string.settings_auto_sync),
+                    subtitle = stringResource(R.string.settings_auto_sync_hint),
+                    checked = state.settings.autoSync,
+                    onCheckedChange = onSetAutoSync
+                )
+                // 關掉自動同步時頻率沒有意義,整塊收起來,免得看起來還能調
+                if (state.settings.autoSync) {
+                    HairlineDivider()
+                    IntervalPicker(state.settings.syncInterval, onSetInterval)
+                }
                 HairlineDivider()
                 UsageDisplayPicker(state.settings.usageDisplay, onSetUsageDisplay)
                 HairlineDivider()
@@ -266,11 +277,6 @@ fun SettingsScreen(
 
         item(key = "about") {
             SettingsSection(stringResource(R.string.settings_section_about)) {
-                GaugeRow(
-                    title = stringResource(R.string.settings_pricing_data),
-                    subtitle = stringResource(R.string.settings_pricing_data_hint, state.pricingGeneratedAt)
-                )
-                HairlineDivider()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                     Text(
                         text = stringResource(R.string.settings_disclaimer),
@@ -484,10 +490,10 @@ private fun IntervalPicker(current: SyncInterval, onSelect: (SyncInterval) -> Un
     val options = SyncInterval.entries
     val labels = options.map { option ->
         when (option) {
+            SyncInterval.MIN_5 -> stringResource(R.string.settings_interval_5)
             SyncInterval.MIN_15 -> stringResource(R.string.settings_interval_15)
             SyncInterval.MIN_30 -> stringResource(R.string.settings_interval_30)
             SyncInterval.MIN_60 -> stringResource(R.string.settings_interval_60)
-            SyncInterval.MANUAL -> stringResource(R.string.settings_interval_manual)
         }
     }
     // 卡片內所有區塊共用 16 的水平內距,才不會第一塊比下面每一列都多凸出幾 dp

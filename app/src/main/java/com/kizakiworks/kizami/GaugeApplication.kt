@@ -19,6 +19,8 @@ import com.kizakiworks.kizami.widget.WidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -58,13 +60,21 @@ class GaugeApplication : Application() {
         // 同步完成後順手重繪 widget。依賴方向是 widget → sync,所以用登記制掛進去
         SyncSideEffects.register { context -> WidgetUpdater.updateAll(context) }
 
+        // 每個要顯示的 provider 都補上預設月費,儀表板的總額不必等人打開費用頁才有數字
+        scope.launch {
+            graph.settings.settings
+                .map { it.visibleProviders }
+                .distinctUntilChanged()
+                .collect { graph.subscriptions.ensureDefaults(it) }
+        }
+
         scope.launch {
             val settings = graph.settings.current()
-            SyncScheduler.schedule(this@GaugeApplication, settings.syncInterval, settings.wifiOnly)
+            SyncScheduler.schedule(this@GaugeApplication, settings.autoSync, settings.syncInterval, settings.wifiOnly)
             // 已經連過線且沒關開關,就把常駐前景服務拉起來——背景同步靠它才穩定
             // (WorkManager 仍排著當退路,兩者靠 minPollInterval 不會重複打端點)。
             // 還沒設定過的空 app 不起服務,免得一裝好就彈常駐通知
-            if (settings.onboarded && settings.keepAliveService) {
+            if (settings.runsMonitorService) {
                 UsageMonitorService.start(this@GaugeApplication)
             }
         }

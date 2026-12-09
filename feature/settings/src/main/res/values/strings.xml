@@ -23,16 +23,17 @@
     <string name="settings_status_endpoint_changed">Endpoint changed — switched off</string>
 
     <string name="settings_interval">Sync interval</string>
-    <string name="settings_interval_hint">Providers with a stricter limit are throttled further, regardless of this setting.</string>
+    <string name="settings_interval_hint">Every 5 minutes needs the background monitor below; without it the system runs syncs every 15 minutes at the fastest. Providers with a stricter limit are throttled further.</string>
+    <string name="settings_auto_sync">Auto sync</string>
+    <string name="settings_auto_sync_hint">Fetch usage in the background. Off means refresh by hand only.</string>
     <string name="settings_display_logic">Display logic</string>
     <string name="settings_display_logic_used">Used</string>
     <string name="settings_display_logic_remaining">Left</string>
     <string name="settings_display_logic_hint">The main number shows your pick; the small text shows the other. Colors and alerts always follow usage.</string>
-    <string name="settings_interval_manual">Off</string>
     <string name="settings_wifi_only">Wi-Fi only</string>
     <string name="settings_wifi_only_hint">Skip background syncs on mobile data</string>
-    <string name="settings_keep_alive">Keep sessions alive</string>
-    <string name="settings_keep_alive_hint">Run a background monitor so your logins don’t expire. Shows a quiet ongoing notification.</string>
+    <string name="settings_keep_alive">Background monitor</string>
+    <string name="settings_keep_alive_hint">Keeps syncs running on time, even when the system delays background work. Shows a quiet ongoing notification.</string>
 
     <string name="settings_notify_80">Alert at 80%</string>
     <string name="settings_notify_95">Alert at 95%</string>
@@ -45,8 +46,6 @@
     <string name="settings_clear_history">Clear usage history</string>
     <string name="settings_clear_history_hint">Removes stored snapshots. Credentials and subscriptions stay.</string>
 
-    <string name="settings_pricing_data">Pricing data</string>
-    <string name="settings_pricing_data_hint">Bundled reference prices, collected %1$s. Verify before trusting the numbers.</string>
     <string name="settings_disclaimer">Kizami is an unofficial, independent app for testing and personal research, provided as is with no warranty. It only reads usage with credentials you provide and never sends prompts for you. It is not affiliated with or endorsed by any AI provider. Using it may violate a provider\'s terms and put your account at risk; you use it at your own risk.</string>
     <string name="settings_notify_reset">Tell me when it resets</string>
     <string name="settings_notify_reset_hint">Only for windows you were already warned about</string>
@@ -60,6 +59,7 @@
     <string name="settings_export_done">Exported.</string>
     <string name="settings_import_done">Imported %1$d plans, %2$d snapshots, %3$d manual entries.</string>
     <string name="settings_transfer_failed">That did not work. Check the file and try again.</string>
+    <string name="settings_interval_5">5 min</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_30">30 min</string>
     <string name="settings_interval_60">1 hour</string>

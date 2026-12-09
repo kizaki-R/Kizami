@@ -32,7 +32,7 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val settings = DataGraph.get(app).settings.current()
-                if (settings.onboarded && settings.keepAliveService) {
+                if (settings.runsMonitorService) {
                     UsageMonitorService.start(app)
                 }
             } finally {

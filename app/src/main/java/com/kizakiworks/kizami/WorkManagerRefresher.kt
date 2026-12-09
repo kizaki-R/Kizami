@@ -36,7 +36,7 @@ class WorkManagerRefresher(private val context: Context) : UsageRefresher {
     /** 連上線後把常駐服務拉起來——沒關開關才起,不然一個 stopSelf 又白閃一次通知。 */
     override suspend fun ensureBackgroundMonitor() {
         val settings = DataGraph.get(context).settings.current()
-        if (settings.onboarded && settings.keepAliveService) {
+        if (settings.runsMonitorService) {
             UsageMonitorService.start(context)
         }
     }

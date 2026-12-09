@@ -6,11 +6,13 @@
     <string name="cost_active_count">%1$d active subscriptions</string>
 
     <string name="cost_section_plans">Plans</string>
-    <string name="cost_no_plan">Not subscribed</string>
-    <string name="cost_plan_expand">Show plans</string>
+    <string name="cost_plan_default">Monthly subscription</string>
+    <string name="cost_not_counted">not counted</string>
+    <string name="cost_counted">Count in monthly total</string>
+    <string name="cost_plan_expand">Edit price</string>
     <string name="cost_price_label">Monthly price</string>
 
-    <string name="cost_pricing_note">Prices bundled with the app, collected %1$s. Verify before making decisions.</string>
+    <string name="cost_pricing_note">Every plan starts at $20 a month. Tap a row and enter what you actually pay.</string>
     <string name="cost_billing_day">Renews on</string>
     <string name="cost_billing_day_set">Set a day</string>
     <string name="cost_billing_day_value">day %1$d</string>

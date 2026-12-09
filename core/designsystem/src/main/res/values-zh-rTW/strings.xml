@@ -21,6 +21,5 @@
     <string name="ds_never_updated">尚未更新</string>
 
     <string name="ds_manual">手動</string>
-    <string name="ds_reference_price">參考價</string>
     <string name="ds_no_channel">無官方管道</string>
 </resources>

@@ -27,6 +27,8 @@ class SettingsStore(context: Context) {
 
     suspend fun setSyncInterval(interval: SyncInterval) = edit { it[Keys.SYNC_MINUTES] = interval.minutes }
 
+    suspend fun setAutoSync(value: Boolean) = edit { it[Keys.AUTO_SYNC] = value }
+
     suspend fun setWifiOnly(value: Boolean) = edit { it[Keys.WIFI_ONLY] = value }
 
     suspend fun setTheme(mode: ThemeMode) = edit { it[Keys.THEME] = mode.name }
@@ -102,6 +104,7 @@ class SettingsStore(context: Context) {
         val ORDER = stringPreferencesKey("provider_order")
         val ONBOARDED = booleanPreferencesKey("onboarded")
         val KEEP_ALIVE = booleanPreferencesKey("keep_alive")
+        val AUTO_SYNC = booleanPreferencesKey("auto_sync")
         val USAGE_DISPLAY = stringPreferencesKey("usage_display")
         val PLAN_AUTOFILLED = stringPreferencesKey("plan_autofilled_providers")
     }
@@ -120,6 +123,8 @@ class SettingsStore(context: Context) {
     }
 
     private fun Preferences.toSettings() = GaugeSettings(
+        // 舊版把「手動」存成間隔 0;沒有新開關的紀錄時,0 要翻成「自動同步關閉」才不會讓人莫名其妙開回來
+        autoSync = this[Keys.AUTO_SYNC] ?: ((this[Keys.SYNC_MINUTES] ?: 30) != 0),
         syncInterval = SyncInterval.fromMinutes(this[Keys.SYNC_MINUTES] ?: 30),
         wifiOnly = this[Keys.WIFI_ONLY] ?: false,
         theme = this[Keys.THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.OBSIDIAN,

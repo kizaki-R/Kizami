@@ -4,9 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +22,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +43,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -54,18 +51,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kizakiworks.kizami.core.designsystem.R as DsR
 import com.kizakiworks.kizami.core.designsystem.component.BrandDot
 import com.kizakiworks.kizami.core.designsystem.component.DonutChart
 import com.kizakiworks.kizami.core.designsystem.component.DonutSegment
 import com.kizakiworks.kizami.core.designsystem.component.GaugeIcons
 import com.kizakiworks.kizami.core.designsystem.component.GaugeSurface
-import com.kizakiworks.kizami.core.designsystem.component.PillSegmented
-import com.kizakiworks.kizami.core.designsystem.component.Tag
 import com.kizakiworks.kizami.core.designsystem.format.formatUsd
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
-import com.kizakiworks.kizami.core.model.PlanTemplate
-import com.kizakiworks.kizami.core.model.PriceConfidence
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
 import java.util.Locale
@@ -77,14 +69,10 @@ import java.util.Locale
  */
 private val Gutter = 16.dp
 
-/** 方案 ≤ 這個數量用 PillSegmented(一排塞得下);超過就改橫向捲動的 chip。 */
-private const val MAX_SEGMENTED_PLANS = 4
-
 @Composable
 fun CostScreen(
     state: CostUiState,
-    onChoosePlan: (ProviderId, PlanTemplate) -> Unit,
-    onRemovePlan: (ProviderId) -> Unit,
+    onSetCounted: (ProviderId, Boolean) -> Unit,
     onSetBillingDay: (ProviderId, Int?) -> Unit = { _, _ -> },
     onSetPrice: (ProviderId, Double) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
@@ -127,12 +115,12 @@ fun CostScreen(
         }
 
         items(state.rows.size, key = { "plan_${state.rows[it].provider.key}" }) { index ->
-            PlanCard(state.rows[index], onChoosePlan, onRemovePlan, onSetBillingDay, onSetPrice)
+            PlanCard(state.rows[index], onSetCounted, onSetBillingDay, onSetPrice)
         }
 
         item(key = "note") {
             Text(
-                stringResource(R.string.cost_pricing_note, state.pricingGeneratedAt),
+                stringResource(R.string.cost_pricing_note),
                 style = typography.micro.copy(fontWeight = FontWeight.Medium),
                 color = colors.textTertiary,
                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -221,8 +209,7 @@ private fun SummaryCard(state: CostUiState) {
 @Composable
 private fun PlanCard(
     row: SubscriptionRow,
-    onChoosePlan: (ProviderId, PlanTemplate) -> Unit,
-    onRemovePlan: (ProviderId) -> Unit,
+    onSetCounted: (ProviderId, Boolean) -> Unit,
     onSetBillingDay: (ProviderId, Int?) -> Unit,
     onSetPrice: (ProviderId, Double) -> Unit
 ) {
@@ -234,18 +221,16 @@ private fun PlanCard(
     // 收合時整列看起來就是一列字,沒有任何東西說「這裡可以按」。
     // 會轉的 chevron 同時交代了「可展開」和「現在是開的」,比純靠猜好
     val chevronTurn by animateFloatAsState(if (expanded) 180f else 0f, tween(220), label = "planChevron")
-    val lowConfidence = sub != null &&
-        row.templates.firstOrNull { it.planId == sub.planId }?.confidence == PriceConfidence.LOW
 
     val subtitle = buildString {
-        append(sub?.planName ?: stringResource(R.string.cost_no_plan))
+        append(sub?.planName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.cost_plan_default))
         if (sub?.billingDay != null) {
             append(" · ")
             append(stringResource(R.string.cost_billing_day_monthly, sub.billingDay!!))
         }
-        if (lowConfidence) {
+        if (sub != null && !sub.enabled) {
             append(" · ")
-            append(stringResource(DsR.string.ds_reference_price))
+            append(stringResource(R.string.cost_not_counted))
         }
     }
 
@@ -293,9 +278,8 @@ private fun PlanCard(
                     Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    PlanPicker(row, onChoosePlan, onRemovePlan)
-
                     if (sub != null) {
+                        CountedRow(sub.enabled) { onSetCounted(row.provider, it) }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             PriceTile(
                                 planId = sub.planId,
@@ -311,41 +295,6 @@ private fun PlanCard(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-/**
- * 方案選擇。≤ 4 個用 PillSegmented(整寬、等分);超過就改橫向捲動的玻璃 chip。
- * 兩種都是**再點一次已選的方案 = 退訂**。獨立的「移除」鈕跟方案鈕長得一模一樣,
- * 排在同一列只會讓人誤按;取消選取本來就該由選取那顆自己負責。
- */
-@Composable
-private fun PlanPicker(
-    row: SubscriptionRow,
-    onChoosePlan: (ProviderId, PlanTemplate) -> Unit,
-    onRemovePlan: (ProviderId) -> Unit
-) {
-    val selectedId = row.subscription?.planId
-    val pick: (PlanTemplate) -> Unit = { template ->
-        if (template.planId == selectedId) onRemovePlan(row.provider) else onChoosePlan(row.provider, template)
-    }
-
-    if (row.templates.size <= MAX_SEGMENTED_PLANS) {
-        PillSegmented(
-            options = row.templates.map { it.displayName },
-            selectedIndex = row.templates.indexOfFirst { it.planId == selectedId },
-            onSelect = { pick(row.templates[it]) },
-            modifier = Modifier.fillMaxWidth()
-        )
-    } else {
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            row.templates.forEach { template ->
-                PlanChip(template, selected = template.planId == selectedId, onClick = { pick(template) })
             }
         }
     }
@@ -514,39 +463,20 @@ private fun StepperButton(
     }
 }
 
-/** 超過 4 個方案時的玻璃 chip。選中 = 白底 + 勾,「再點一次取消」才不是隱形的操作。 */
+/** 這家要不要計入總額。關掉保留紀錄,不是刪除,所以不會被預設值補回去。 */
 @Composable
-private fun PlanChip(template: PlanTemplate, selected: Boolean, onClick: () -> Unit) {
+private fun CountedRow(counted: Boolean, onChange: (Boolean) -> Unit) {
     val colors = GaugeTheme.colors
-
     Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(if (selected) colors.accent else colors.glass)
-            .border(1.dp, if (selected) Color.Transparent else Color.White.copy(alpha = 0.18f), CircleShape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .semantics { this.selected = selected }
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (selected) {
-            Icon(GaugeIcons.Check, null, Modifier.size(12.dp), tint = colors.onAccent)
-            Spacer(Modifier.width(6.dp))
-        }
         Text(
-            text = "${template.displayName} · ${formatUsd(template.monthlyUsd)}",
-            style = GaugeTheme.typography.caption.copy(
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold
-            ),
-            color = if (selected) colors.onAccent else colors.textPrimary
+            text = stringResource(R.string.cost_counted),
+            style = GaugeTheme.typography.bodyMedium,
+            color = colors.textPrimary,
+            modifier = Modifier.weight(1f)
         )
-        // 來源衝突的價格要標出來,不能讓使用者以為這是官方數字
-        if (template.confidence == PriceConfidence.LOW) {
-            Spacer(Modifier.width(6.dp))
-            Tag(
-                stringResource(DsR.string.ds_reference_price),
-                tint = if (selected) colors.onAccent else colors.warn
-            )
-        }
+        Switch(checked = counted, onCheckedChange = onChange)
     }
 }

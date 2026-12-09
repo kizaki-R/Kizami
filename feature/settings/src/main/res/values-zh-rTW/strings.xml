@@ -23,16 +23,17 @@
     <string name="settings_status_endpoint_changed">端點已變動 — 已自動停用</string>
 
     <string name="settings_interval">同步頻率</string>
-    <string name="settings_interval_hint">限制較嚴的 provider 會再被拉長間隔,不受這裡設定影響。</string>
+    <string name="settings_interval_hint">每 5 分鐘要靠下方的背景常駐;沒開的話,系統排程最快 15 分鐘一次。限制較嚴的服務會再被拉長間隔。</string>
+    <string name="settings_auto_sync">自動同步</string>
+    <string name="settings_auto_sync_hint">在背景抓用量。關閉後只能手動刷新。</string>
     <string name="settings_display_logic">顯示邏輯</string>
     <string name="settings_display_logic_used">已用</string>
     <string name="settings_display_logic_remaining">剩餘</string>
     <string name="settings_display_logic_hint">主要數字顯示你選的那一項,小字顯示另一項。顏色與提醒一律依已用量。</string>
-    <string name="settings_interval_manual">關閉</string>
     <string name="settings_wifi_only">僅 Wi-Fi</string>
     <string name="settings_wifi_only_hint">行動網路下不做背景同步</string>
-    <string name="settings_keep_alive">維持登入不過期</string>
-    <string name="settings_keep_alive_hint">在背景執行監控,讓各家登入不會過期。會顯示一則安靜的常駐通知。</string>
+    <string name="settings_keep_alive">背景常駐</string>
+    <string name="settings_keep_alive_hint">讓同步準時執行,不被系統延後。會顯示一則安靜的常駐通知。</string>
 
     <string name="settings_notify_80">達 80% 時提醒</string>
     <string name="settings_notify_95">達 95% 時提醒</string>
@@ -45,8 +46,6 @@
     <string name="settings_clear_history">清除用量歷史</string>
     <string name="settings_clear_history_hint">刪除已儲存的快照。憑證與訂閱資料保留。</string>
 
-    <string name="settings_pricing_data">定價資料</string>
-    <string name="settings_pricing_data_hint">內建參考價,蒐集於 %1$s。實際數字請自行核對。</string>
     <string name="settings_disclaimer">Kizami 是非官方的獨立 app,僅供測試與個人研究,依現狀提供,不附任何保證。只用你提供的憑證做唯讀用量查詢,絕不代替你發送 prompt;與各 AI 公司無關,也未獲其背書。使用本 app 可能違反服務商條款並影響你的帳號,風險由你自行承擔。</string>
     <string name="settings_notify_reset">重置時通知我</string>
     <string name="settings_notify_reset_hint">只通知先前警告過的那些窗口</string>
@@ -60,6 +59,7 @@
     <string name="settings_export_done">已匯出。</string>
     <string name="settings_import_done">已匯入 %1$d 個方案、%2$d 筆快照、%3$d 筆手動記錄。</string>
     <string name="settings_transfer_failed">沒有成功。檢查一下檔案再試。</string>
+    <string name="settings_interval_5">5 分</string>
     <string name="settings_interval_15">15 分</string>
     <string name="settings_interval_30">30 分</string>
     <string name="settings_interval_60">1 小時</string>

@@ -156,8 +156,7 @@ fun GaugeApp(
                             val state by viewModel.uiState.collectAsStateWithLifecycle()
                             CostScreen(
                                 state = state,
-                                onChoosePlan = viewModel::choosePlan,
-                                onRemovePlan = viewModel::removePlan,
+                                onSetCounted = viewModel::setCounted,
                                 onSetBillingDay = viewModel::setBillingDay,
                                 onSetPrice = viewModel::setPrice,
                                 contentPadding = contentPadding
@@ -170,15 +169,14 @@ fun GaugeApp(
                                     context.applicationContext,
                                     graph,
                                     registry,
-                                    onSyncSettingsChanged = { interval, wifiOnly ->
-                                        SyncScheduler.schedule(context.applicationContext, interval, wifiOnly)
-                                    },
-                                    onKeepAliveChanged = { enabled ->
-                                        // 開關切下去立刻生效:開就把常駐服務拉起來,關就停掉那個常駐通知
-                                        if (enabled) {
-                                            UsageMonitorService.start(context.applicationContext)
+                                    onSyncSettingsChanged = { current ->
+                                        val app = context.applicationContext
+                                        SyncScheduler.schedule(app, current.autoSync, current.syncInterval, current.wifiOnly)
+                                        // 開關切下去立刻生效:該跑就把常駐服務拉起來,不該跑就停掉那個常駐通知
+                                        if (current.runsMonitorService) {
+                                            UsageMonitorService.start(app)
                                         } else {
-                                            UsageMonitorService.stop(context.applicationContext)
+                                            UsageMonitorService.stop(app)
                                         }
                                     },
                                     onUsageDisplayChanged = {
@@ -193,6 +191,7 @@ fun GaugeApp(
                                 onToggleProvider = viewModel::setProviderEnabled,
                                 onMoveProvider = viewModel::moveProvider,
                                 onOpenProviderSetup = { navController.navigate("onboarding/${it.key}") },
+                                onSetAutoSync = viewModel::setAutoSync,
                                 onSetInterval = viewModel::setSyncInterval,
                                 onSetUsageDisplay = viewModel::setUsageDisplay,
                                 onSetWifiOnly = viewModel::setWifiOnly,

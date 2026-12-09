@@ -63,19 +63,16 @@ class UsageMonitorService : Service() {
         val power = getSystemService<PowerManager>()
 
         while (scope.isActive) {
-            // 使用者中途關掉開關就自己收工,不必等外面來停
+            // 使用者中途關掉常駐或自動同步就自己收工,不必等外面來停
             val settings = graph.settings.current()
-            if (!settings.keepAliveService) {
+            if (!settings.autoSync || !settings.keepAliveService) {
                 stopSelf()
                 return
             }
 
             runCatching { syncOnce(power) }
 
-            // MANUAL(0)時仍然要刷新,不然 session 照樣死——keepAlive 開著本身就代表
-            // 「我要背景保鮮」。用一個保守的預設頻率,不套使用者「手動」的語意
-            val minutes = settings.syncInterval.minutes.takeIf { it > 0 } ?: KEEPALIVE_DEFAULT_MINUTES
-            delay(minutes * 60_000L)
+            delay(settings.syncInterval.minutes * 60_000L)
         }
     }
 
@@ -156,7 +153,6 @@ class UsageMonitorService : Service() {
         private const val NOTIFICATION_ID = 4201
         private const val WAKELOCK_TAG = "kizami:usage_monitor"
         private const val WAKELOCK_TIMEOUT_MILLIS = 90_000L
-        private const val KEEPALIVE_DEFAULT_MINUTES = 30
 
         /** 啟動(或確保正在跑)。從前景 context 或開機廣播呼叫都可以。 */
         fun start(context: Context) {

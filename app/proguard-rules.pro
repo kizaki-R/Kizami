@@ -5,7 +5,7 @@
 
 # ── kotlinx.serialization ──────────────────────────────────────────────────
 # 序列化器是編譯期產生的 companion,R8 看不出它被用到。少了就會在執行期
-# SerializationException,而且只有在使用者匯入備份或讀 pricing-seed 時才炸。
+# SerializationException,而且只有在使用者匯入備份時才炸。
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.**
 

@@ -38,6 +38,7 @@ class BackupRepository(
             exportedAt = now.toString(),
             settings = SettingsDto(
                 syncMinutes = current.syncInterval.minutes,
+                autoSync = current.autoSync,
                 wifiOnly = current.wifiOnly,
                 theme = current.theme.name,
                 notify80 = current.notifyThreshold80,
@@ -164,6 +165,8 @@ class BackupRepository(
             settings.setNotify80(dto.notify80)
             settings.setNotify95(dto.notify95)
             settings.setSyncInterval(SyncInterval.fromMinutes(dto.syncMinutes))
+            // 舊備份沒有 autoSync;它們用 sync_minutes = 0 表示「手動」
+            settings.setAutoSync((dto.autoSync ?: true) && dto.syncMinutes != 0)
             ThemeMode.entries.firstOrNull { it.name == dto.theme }?.let { settings.setTheme(it) }
             // 舊備份沒有這個欄位(null)就不動現有設定;陌生的值經 fromStored 退回預設,不會讓匯入失敗
             dto.usageDisplay?.let { settings.setUsageDisplay(UsageDisplay.fromStored(it)) }
@@ -202,6 +205,7 @@ internal data class BackupFile(
 @Serializable
 internal data class SettingsDto(
     @SerialName("sync_minutes") val syncMinutes: Int,
+    @SerialName("auto_sync") val autoSync: Boolean? = null,
     @SerialName("wifi_only") val wifiOnly: Boolean,
     val theme: String,
     @SerialName("notify_80") val notify80: Boolean,

@@ -6,11 +6,13 @@
     <string name="cost_active_count">%1$d 個生效中的訂閱</string>
 
     <string name="cost_section_plans">方案</string>
-    <string name="cost_no_plan">未訂閱</string>
-    <string name="cost_plan_expand">展開方案</string>
+    <string name="cost_plan_default">每月訂閱</string>
+    <string name="cost_not_counted">不計入</string>
+    <string name="cost_counted">計入每月總額</string>
+    <string name="cost_plan_expand">修改價格</string>
     <string name="cost_price_label">月費</string>
 
-    <string name="cost_pricing_note">內建於 app 的價格,蒐集於 %1$s。做決定前請自行核對。</string>
+    <string name="cost_pricing_note">每個訂閱預設每月 $20。點開那一列,改成你實際付的金額。</string>
     <string name="cost_billing_day">扣款日</string>
     <string name="cost_billing_day_set">設定日期</string>
     <string name="cost_billing_day_value">%1$d 號</string>

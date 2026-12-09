@@ -95,7 +95,7 @@ class DetailViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<DetailUiState> = combine(
         range,
-        graph.settings.settings.map { it.syncInterval.freshnessBase to it.usageDisplay }.distinctUntilChanged()
+        graph.settings.settings.map { it.freshnessBase to it.usageDisplay }.distinctUntilChanged()
     ) { selected, (poll, display) -> Triple(selected, poll, display) }
         .flatMapLatest { (selected, poll, display) ->
             combine(

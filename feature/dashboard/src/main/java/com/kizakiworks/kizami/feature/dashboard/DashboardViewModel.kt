@@ -59,7 +59,7 @@ class DashboardViewModel(private val graph: DataGraph, private val registry: Con
                         refreshing = isRefreshing,
                         providers = views,
                         monthlyTotalUsd = monthly,
-                        pollInterval = settings.syncInterval.freshnessBase,
+                        pollInterval = settings.freshnessBase,
                         onboarded = settings.onboarded,
                         usageDisplay = settings.usageDisplay
                     )
