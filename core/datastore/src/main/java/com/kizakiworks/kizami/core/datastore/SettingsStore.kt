@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
+import com.kizakiworks.kizami.core.model.RingMetric
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -36,6 +37,8 @@ class SettingsStore(context: Context) {
     suspend fun setDensity(density: CardDensity) = edit { it[Keys.DENSITY] = density.name }
 
     suspend fun setUsageDisplay(mode: UsageDisplay) = edit { it[Keys.USAGE_DISPLAY] = mode.name }
+
+    suspend fun setRingMetric(metric: RingMetric) = edit { it[Keys.RING_METRIC] = metric.name }
 
     suspend fun setNotify80(value: Boolean) = edit { it[Keys.NOTIFY_80] = value }
 
@@ -106,6 +109,7 @@ class SettingsStore(context: Context) {
         val KEEP_ALIVE = booleanPreferencesKey("keep_alive")
         val AUTO_SYNC = booleanPreferencesKey("auto_sync")
         val USAGE_DISPLAY = stringPreferencesKey("usage_display")
+        val RING_METRIC = stringPreferencesKey("ring_metric")
         val PLAN_AUTOFILLED = stringPreferencesKey("plan_autofilled_providers")
     }
 
@@ -137,6 +141,7 @@ class SettingsStore(context: Context) {
         providerOrder = readOrder(),
         onboarded = this[Keys.ONBOARDED] ?: false,
         keepAliveService = this[Keys.KEEP_ALIVE] ?: true,
-        usageDisplay = UsageDisplay.fromStored(this[Keys.USAGE_DISPLAY])
+        usageDisplay = UsageDisplay.fromStored(this[Keys.USAGE_DISPLAY]),
+        ringMetric = RingMetric.fromStored(this[Keys.RING_METRIC])
     )
 }

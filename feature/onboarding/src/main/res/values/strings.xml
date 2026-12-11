@@ -20,10 +20,12 @@
 
     <string name="onboarding_claude_instructions">Sign in to claude.ai with the Anthropic account that has your Pro or Max plan. Once you are in, Kizami reads your usage right away — it only counts as connected when that succeeds.</string>
     <string name="onboarding_grok_instructions">Sign in with the X / xAI account that has your SuperGrok plan.</string>
+    <string name="onboarding_opencodego_instructions">OpenCode Go has no sign-in flow for third-party apps, only API keys. In the OpenCode console open Account, then Personal API keys, then Add API key. If you are an owner or admin, set the permission to Read only or to Restricted with Usage set to Read, so the key cannot call models. Paste the key (it starts with oc_sk_) below.</string>
     <string name="onboarding_manual_instructions">Check the provider\'s own usage page, then log the percentage here.</string>
 
     <string name="onboarding_claude_risk">You sign in to claude.ai in your browser and authorise it (the consent page says Claude Code, not Kizami). Kizami uses that token to read your usage windows and never sends prompts. Anthropic\'s official terms do not allow third-party apps to offer Claude.ai sign-in or store its credentials, with no exception for read-only usage; the endpoint is also undocumented and may be blocked at any time. Use at your own discretion.</string>
     <string name="onboarding_grok_risk">xAI\'s acceptable use policy prohibits automated access. Kizami only reads your rate-limit numbers at a low frequency, but this is still against the letter of that policy. Use at your own discretion.</string>
+    <string name="onboarding_opencodego_risk">An API key is a password. Kizami keeps it encrypted on this device and only sends it to opencode.ai to read your usage meters, never to call a model. A key with full permission could also spend your allowance if it ever leaked, so prefer a read-only or restricted one. If the app says the key was rejected with HTTP 403, that permission level may not be allowed to read usage; the message shows the server\'s own words.</string>
     <string name="onboarding_generic_risk">This endpoint is undocumented. It may change or stop working without notice.</string>
 
     <string name="onboarding_error_auth">Rejected. Check the credential and try again.</string>

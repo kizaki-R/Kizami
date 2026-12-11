@@ -59,6 +59,7 @@ import com.kizakiworks.kizami.core.designsystem.component.Tag
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
+import com.kizakiworks.kizami.core.model.RingMetric
 import com.kizakiworks.kizami.core.model.SourceTier
 import com.kizakiworks.kizami.core.model.UsageDisplay
 
@@ -81,6 +82,7 @@ fun SettingsScreen(
     onMoveProvider: (ProviderId, Int) -> Unit,
     onOpenProviderSetup: (ProviderId) -> Unit,
     onSetAutoSync: (Boolean) -> Unit,
+    onSetRingMetric: (RingMetric) -> Unit,
     onSetInterval: (SyncInterval) -> Unit,
     onSetUsageDisplay: (UsageDisplay) -> Unit,
     onSetWifiOnly: (Boolean) -> Unit,
@@ -167,6 +169,8 @@ fun SettingsScreen(
                 }
                 HairlineDivider()
                 UsageDisplayPicker(state.settings.usageDisplay, onSetUsageDisplay)
+                HairlineDivider()
+                RingMetricPicker(state.settings.ringMetric, onSetRingMetric)
                 HairlineDivider()
                 SwitchRow(
                     title = stringResource(R.string.settings_wifi_only),
@@ -524,6 +528,40 @@ private fun IntervalPicker(current: SyncInterval, onSelect: (SyncInterval) -> Un
  * 「顯示邏輯」:主數字顯示已用還是剩餘。版型照抄 [IntervalPicker](標題 + 分段 + hint),
  * 兩列才會對齊。只影響怎麼呈現——顏色、門檻、通知、歷史圖永遠依已用量,hint 裡有講。
  */
+@Composable
+private fun RingMetricPicker(current: RingMetric, onSelect: (RingMetric) -> Unit) {
+    val colors = GaugeTheme.colors
+    val options = RingMetric.entries
+    val labels = options.map { option ->
+        when (option) {
+            RingMetric.FIVE_HOUR -> stringResource(R.string.settings_ring_five_hour)
+            RingMetric.WEEKLY -> stringResource(R.string.settings_ring_weekly)
+            RingMetric.HIGHEST -> stringResource(R.string.settings_ring_highest)
+        }
+    }
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            stringResource(R.string.settings_ring_metric),
+            style = GaugeTheme.typography.bodyMedium,
+            color = colors.textPrimary
+        )
+        PillSegmented(
+            options = labels,
+            selectedIndex = options.indexOf(current),
+            onSelect = { onSelect(options[it]) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            stringResource(R.string.settings_ring_metric_hint),
+            style = GaugeTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.textSecondary
+        )
+    }
+}
+
 @Composable
 private fun UsageDisplayPicker(current: UsageDisplay, onSelect: (UsageDisplay) -> Unit) {
     val colors = GaugeTheme.colors

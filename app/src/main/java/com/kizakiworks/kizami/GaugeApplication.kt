@@ -8,6 +8,7 @@ import com.kizakiworks.kizami.connector.gemini.GeminiOAuthConnector
 import com.kizakiworks.kizami.connector.grok.GrokConnector
 import com.kizakiworks.kizami.connector.manual.ManualConnector
 import com.kizakiworks.kizami.connector.manual.ManualUsageSource
+import com.kizakiworks.kizami.connector.opencodego.OpenCodeGoConnector
 import com.kizakiworks.kizami.core.data.DataGraph
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
@@ -48,6 +49,8 @@ class GaugeApplication : Application() {
                     ClaudeConnector(oauthConfig = OAuthProviders.CLAUDE),
                     GrokConnector(oauthConfig = OAuthProviders.GROK),
                     CodexConnector(oauthConfig = OAuthProviders.CODEX),
+                    // OpenCode Go 沒有 OAuth,官方文件的用量端點用 API key(使用者貼上)
+                    OpenCodeGoConnector(),
                     // Gemini 走 Google Antigravity 的 OAuth client + Bearer 打 Cloud Code。
                     GeminiOAuthConnector(oauthConfig = OAuthProviders.GEMINI)
                     // 條款不允許的家在這裡濾掉:沒有自動 connector,同步與 token 續期都不會發生

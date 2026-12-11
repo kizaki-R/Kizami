@@ -24,6 +24,11 @@
 
     <string name="settings_interval">同步頻率</string>
     <string name="settings_interval_hint">每 5 分鐘要靠下方的背景常駐;沒開的話,系統排程最快 15 分鐘一次。限制較嚴的服務會再被拉長間隔。</string>
+    <string name="settings_ring_metric">同心圓顯示</string>
+    <string name="settings_ring_five_hour">5 小時</string>
+    <string name="settings_ring_weekly">每週</string>
+    <string name="settings_ring_highest">較高者</string>
+    <string name="settings_ring_metric_hint">最上方的同心圓畫哪個窗口。「較高者」取離上限比較近的那個,右邊清單會標出是哪一個。</string>
     <string name="settings_auto_sync">自動同步</string>
     <string name="settings_auto_sync_hint">在背景抓用量。關閉後只能手動刷新。</string>
     <string name="settings_display_logic">顯示邏輯</string>

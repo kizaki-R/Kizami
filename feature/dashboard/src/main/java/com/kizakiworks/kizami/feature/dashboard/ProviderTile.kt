@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -24,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,8 +42,11 @@ import com.kizakiworks.kizami.core.designsystem.component.Tag
 import com.kizakiworks.kizami.core.designsystem.component.providerSharedBounds
 import com.kizakiworks.kizami.core.designsystem.format.formatCurrency
 import com.kizakiworks.kizami.core.designsystem.format.freshness
+import com.kizakiworks.kizami.core.designsystem.format.resetClock
 import com.kizakiworks.kizami.core.designsystem.format.resetCountdown
+import com.kizakiworks.kizami.core.designsystem.format.resetCountdownShort
 import com.kizakiworks.kizami.core.designsystem.format.windowLabel
+import com.kizakiworks.kizami.core.designsystem.format.windowShortLabel
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 import com.kizakiworks.kizami.core.model.DataSource
 import com.kizakiworks.kizami.core.model.ProviderCatalog
@@ -58,9 +64,9 @@ import java.time.Instant
 /**
  * 儀表板的一塊磚。靜態玻璃 24dp、內距 14dp。
  *
- * 磚本身不決定高度:呼叫端把兩塊磚放進 `Row(Modifier.height(IntrinsicSize.Min))`、
- * 磚 `fillMaxHeight`,同一列才會等高(LazyVerticalGrid 做不到)。
- * 所以內容用一個可伸縮的 Spacer 把底列壓到磚底,高度不同的磚底列仍然對齊。
+ * 磚是**正方形**(呼叫端給 `weight(1f)` 決定寬度,這裡用 aspectRatio 鎖成 1:1):
+ * 內容多寡不能改變磚的形狀,不然有三個窗口的磚會比只有一個窗口的高。
+ * 內容用一個可伸縮的 Spacer 把底列壓到磚底,所以不同內容的磚底列仍然對齊。
  */
 @Composable
 fun ProviderTile(
@@ -75,9 +81,9 @@ fun ProviderTile(
     val blocked = ProviderCatalog.isPolicyBlocked(view.provider)
     val broken = !blocked && (view.state.isUnhealthy || view.state.killSwitched)
 
-    // 共享邊界放在 fillMaxHeight 之後:量到的是磚實際的版面大小,詳情頁展開時才會從這塊磚長出來
+    // 共享邊界放在 aspectRatio 之後:量到的是磚實際的版面大小,詳情頁展開時才會從這塊磚長出來
     GaugeSurface(
-        modifier = modifier.fillMaxHeight().providerSharedBounds("provider-${view.provider.key}"),
+        modifier = modifier.aspectRatio(1f).providerSharedBounds("provider-${view.provider.key}"),
         shape = RoundedCornerShape(24.dp),
         tone = when {
             blocked -> SurfaceTone.Disabled
@@ -214,33 +220,115 @@ private fun ColumnScope.NormalBody(
 
     TileNumber(view, primary, usageDisplay, veryStale)
 
-    Spacer(Modifier.height(2.dp))
+    // veryStale 一定也算 stale:就算輪詢間隔設得很長、軟門檻沒到,倒數也不能講得像是新的
+    val stale = veryStale || primary.isStale(now, pollInterval)
 
-    Text(
-        text = windowLabel(primary) + if (veryStale) "" else secondarySuffix(view, usageDisplay),
-        style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
-        color = colors.textSecondary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
-
-    if (!isBalance) {
+    if (isBalance) {
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = windowLabel(primary),
+            style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        // 把底列壓到磚底:兩塊磚高度不同時,底列仍然對齊
         Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.weight(1f))
+        ResetFooter(primary, now, stale)
+        return
+    }
+
+    // 每個窗口一列(最多三列:5 小時、每週、每月),各自帶條和倒數。磚本身是正方形(見 ProviderTile 的
+    // aspectRatio),列數多寡只影響大數字與列之間的留白。絕對重置時刻放在詳情頁,磚的寬度放不下
+    Spacer(Modifier.weight(1f))
+    view.tileWindows.forEachIndexed { index, snapshot ->
+        if (index > 0) Spacer(Modifier.height(ROW_GAP))
+        val rowStale = veryStale || (index == 0 && stale) || snapshot.isStale(now, pollInterval)
+        WindowRow(view, snapshot, now, rowStale, veryStale, usageDisplay)
+    }
+    // 只有一列(例如 Grok 只有週限額)時磚裡有空間,補上重置的絕對時刻
+    view.tileWindows.singleOrNull()?.let { only ->
+        resetClock(only.resetsAt, now)?.let { clock ->
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = clock,
+                style = typography.micro.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.textTertiary,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End
+            )
+        }
+    }
+}
+
+private val ROW_GAP = 6.dp
+
+/**
+ * 一列:窗口短名 + 該窗口的百分比 + 細條 + 短倒數。
+ * 每列自己帶百分比,5 小時與每週才能同時讀到數字(大數字只是主窗口)。
+ * 過期時倒數照給但改用 warn 色:重置時刻是固定的時間點,不會因為數字舊了就變;
+ * 舊的是百分比,所以很舊時百分比與條才收成「—」與空軌道。
+ */
+@Composable
+private fun WindowRow(
+    view: ProviderUsageView,
+    snapshot: UsageSnapshot,
+    now: Instant,
+    stale: Boolean,
+    veryStale: Boolean,
+    usageDisplay: UsageDisplay
+) {
+    val colors = GaugeTheme.colors
+    val typography = GaugeTheme.typography
+    val pct = snapshot.utilizationPct
+    val countdown = resetCountdownShort(snapshot.resetsAt, now)
+    val label = windowShortLabel(snapshot.windowType)
+    val big = UsagePercent.big(pct, usageDisplay)
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = label,
+            style = typography.micro.copy(fontWeight = FontWeight.Bold),
+            color = colors.textSecondary,
+            maxLines = 1,
+            modifier = Modifier.widthIn(min = 20.dp)
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = if (veryStale || big == null) "—" else "$big%",
+            style = typography.micro.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
+            color = if (veryStale) colors.textTertiary else colors.percentColor(pct),
+            maxLines = 1,
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(min = 32.dp)
+        )
+        Spacer(Modifier.width(6.dp))
         LinearMeter(
             // 傳 null 就是空軌道:沒有數字可畫,不能留著舊的長度
             pct = if (veryStale) null else UsagePercent.arc(pct, usageDisplay),
             color = colors.levelColor(pct, Color(view.brand.dotColor)),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
             height = 4.dp
         )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = countdown ?: "—",
+            style = typography.micro.copy(fontWeight = FontWeight.SemiBold),
+            color = if (stale) colors.warn else colors.textSecondary,
+            maxLines = 1,
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(min = 40.dp)
+        )
     }
+}
 
-    // 把底列壓到磚底:兩塊磚高度不同(例如餘額型沒有條)時,底列仍然對齊
-    Spacer(Modifier.height(10.dp))
-    Spacer(Modifier.weight(1f))
-
-    // veryStale 一定也算 stale:就算輪詢間隔設得很長、軟門檻沒到,倒數也不能講得像是新的
-    val stale = veryStale || primary.isStale(now, pollInterval)
+/** 餘額型(沒有百分比、沒有條)的底列:重置倒數或更新時間。 */
+@Composable
+private fun ResetFooter(primary: UsageSnapshot, now: Instant, stale: Boolean) {
+    val colors = GaugeTheme.colors
+    val typography = GaugeTheme.typography
     val countdown = resetCountdown(primary.resetsAt, now)
     // 沒有倒數就顯示更新時間;過期時一律顯示更新時間並用 warn 色——
     // 寧可讓人知道數字舊了,也不要用一個「3 小時後重置」把過期的數字講得很新
@@ -262,30 +350,6 @@ private fun ColumnScope.NormalBody(
             overflow = TextOverflow.Ellipsis
         )
     }
-}
-
-/**
- * 主窗口名後面接「 · 週 22%」。只取沒有子範圍的副窗口(Opus 週限是子範圍,不是第二個窗口)。
- * 剩餘模式換成「週剩 78%」:同一塊磚裡兩種語意混用最容易讀錯,所以字面上就講清楚。
- * 其他窗口型別(沒有專屬字串的)只帶數字;那一格在剩餘模式下沒有「剩」字,是已知的小缺口。
- */
-@Composable
-private fun secondarySuffix(view: ProviderUsageView, display: UsageDisplay): String {
-    val second = view.secondary.firstOrNull { it.scope == null && it.utilizationPct != null } ?: return ""
-    val pct = UsagePercent.big(second.utilizationPct, display) ?: return ""
-    val remaining = display == UsageDisplay.REMAINING
-    val label = when (second.windowType) {
-        WindowType.WEEKLY -> stringResource(
-            if (remaining) R.string.dashboard_secondary_weekly_left else R.string.dashboard_secondary_weekly,
-            pct
-        )
-        WindowType.MONTHLY -> stringResource(
-            if (remaining) R.string.dashboard_secondary_monthly_left else R.string.dashboard_secondary_monthly,
-            pct
-        )
-        else -> "${windowLabel(second)} $pct%"
-    }
-    return " · $label"
 }
 
 @Composable

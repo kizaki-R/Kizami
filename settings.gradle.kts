@@ -32,6 +32,7 @@ include(":connector:api")
 include(":connector:manual")
 include(":connector:claude")
 include(":connector:grok")
+include(":connector:opencodego")
 include(":connector:codex")
 include(":connector:gemini")
 

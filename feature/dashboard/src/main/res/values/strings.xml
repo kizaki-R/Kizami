@@ -29,12 +29,8 @@
     <string name="dashboard_connect">Connect</string>
     <string name="dashboard_last_value">Last %1$s · %2$s</string>
     <string name="dashboard_issue">Issue</string>
-    <string name="dashboard_secondary_weekly">Wk %1$d%%</string>
-    <string name="dashboard_secondary_monthly">Mo %1$d%%</string>
     <string name="dashboard_small_left">%1$d%% left</string>
     <string name="dashboard_small_used">%1$d%% used</string>
-    <string name="dashboard_secondary_weekly_left">Wk %1$d%% left</string>
-    <string name="dashboard_secondary_monthly_left">Mo %1$d%% left</string>
     <!-- 環總覽圖例的讀屏描述:%1$s 家名,%2$s 帶 % 的值 -->
     <string name="dashboard_legend_a11y_used">%1$s, %2$s used</string>
     <string name="dashboard_legend_a11y_left">%1$s, %2$s left</string>

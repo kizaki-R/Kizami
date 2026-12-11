@@ -24,6 +24,11 @@
 
     <string name="settings_interval">Sync interval</string>
     <string name="settings_interval_hint">Every 5 minutes needs the background monitor below; without it the system runs syncs every 15 minutes at the fastest. Providers with a stricter limit are throttled further.</string>
+    <string name="settings_ring_metric">Ring shows</string>
+    <string name="settings_ring_five_hour">5-hour</string>
+    <string name="settings_ring_weekly">Weekly</string>
+    <string name="settings_ring_highest">Higher</string>
+    <string name="settings_ring_metric_hint">Which window the rings at the top draw. Higher picks whichever is closer to its limit and the list labels it.</string>
     <string name="settings_auto_sync">Auto sync</string>
     <string name="settings_auto_sync_hint">Fetch usage in the background. Off means refresh by hand only.</string>
     <string name="settings_display_logic">Display logic</string>

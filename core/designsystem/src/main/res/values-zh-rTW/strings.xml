@@ -14,6 +14,16 @@
     <string name="ds_reset_in_hours">%1$d 小時 %2$d 分後重置</string>
     <string name="ds_reset_in_days">%1$d 天後重置</string>
 
+    <string name="ds_short_five_hour">5H</string>
+    <string name="ds_short_weekly">週</string>
+    <string name="ds_short_monthly">月</string>
+    <string name="ds_short_credit">額度</string>
+    <string name="ds_short_balance">餘額</string>
+    <string name="ds_short_reset_now">重置中</string>
+    <string name="ds_short_reset_soon">即將</string>
+    <string name="ds_short_reset_minutes">%1$d 分</string>
+    <string name="ds_short_reset_hours">%1$d 時 %2$d 分</string>
+    <string name="ds_short_reset_days">%1$d 天 %2$d 時</string>
     <string name="ds_updated_just_now">剛剛更新</string>
     <string name="ds_updated_minutes">%1$d 分鐘前</string>
     <string name="ds_updated_hours">%1$d 小時前</string>

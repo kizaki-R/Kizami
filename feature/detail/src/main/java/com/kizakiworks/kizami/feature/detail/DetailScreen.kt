@@ -58,6 +58,7 @@ import com.kizakiworks.kizami.core.designsystem.format.formatCurrency
 import com.kizakiworks.kizami.core.designsystem.format.freshness
 import com.kizakiworks.kizami.core.designsystem.format.rememberNow
 import com.kizakiworks.kizami.core.designsystem.format.resetCountdown
+import com.kizakiworks.kizami.core.designsystem.format.resetCountdownWithClock
 import com.kizakiworks.kizami.core.designsystem.format.windowLabel
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 import com.kizakiworks.kizami.core.model.ProviderCatalog
@@ -410,7 +411,7 @@ private fun BigRing(
         } else {
             // 過期就用 warn 色,並且不顯示重置倒數——過期的「3 小時後重置」會把舊數字講得很新
             val stale = primary.isStale(now, pollInterval)
-            val countdown = resetCountdown(primary.resetsAt, now)?.takeIf { !stale }
+            val countdown = resetCountdownWithClock(primary.resetsAt, now)?.takeIf { !stale }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -598,7 +599,7 @@ private fun WindowRow(
                     color = colors.warn
                 )
             } else {
-                resetCountdown(snapshot.resetsAt, now)?.let {
+                resetCountdownWithClock(snapshot.resetsAt, now)?.let {
                     Text(
                         it,
                         style = typography.micro.copy(fontWeight = FontWeight.SemiBold),

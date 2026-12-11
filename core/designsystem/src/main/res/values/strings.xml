@@ -14,6 +14,16 @@
     <string name="ds_reset_in_hours">Resets in %1$dh %2$dm</string>
     <string name="ds_reset_in_days">Resets in %1$dd</string>
 
+    <string name="ds_short_five_hour">5H</string>
+    <string name="ds_short_weekly">Wk</string>
+    <string name="ds_short_monthly">Mo</string>
+    <string name="ds_short_credit">Cr</string>
+    <string name="ds_short_balance">Bal</string>
+    <string name="ds_short_reset_now">now</string>
+    <string name="ds_short_reset_soon">soon</string>
+    <string name="ds_short_reset_minutes">%1$dm</string>
+    <string name="ds_short_reset_hours">%1$dh %2$dm</string>
+    <string name="ds_short_reset_days">%1$dd %2$dh</string>
     <string name="ds_updated_just_now">Updated just now</string>
     <string name="ds_updated_minutes">Updated %1$dm ago</string>
     <string name="ds_updated_hours">Updated %1$dh ago</string>

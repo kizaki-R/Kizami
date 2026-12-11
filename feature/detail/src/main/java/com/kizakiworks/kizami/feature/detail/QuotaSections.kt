@@ -34,7 +34,7 @@ import com.kizakiworks.kizami.core.designsystem.component.HairlineDivider
 import com.kizakiworks.kizami.core.designsystem.component.Tag
 import com.kizakiworks.kizami.core.designsystem.component.UsageRing
 import com.kizakiworks.kizami.core.designsystem.format.freshness
-import com.kizakiworks.kizami.core.designsystem.format.resetCountdown
+import com.kizakiworks.kizami.core.designsystem.format.resetCountdownWithClock
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import com.kizakiworks.kizami.core.model.UsagePercent
@@ -134,7 +134,7 @@ private fun PoolWindowRow(
                     )
                 }
             } else {
-                resetCountdown(snapshot?.resetsAt, now)?.let {
+                resetCountdownWithClock(snapshot?.resetsAt, now)?.let {
                     Text(
                         it,
                         style = typography.micro.copy(fontWeight = FontWeight.SemiBold),

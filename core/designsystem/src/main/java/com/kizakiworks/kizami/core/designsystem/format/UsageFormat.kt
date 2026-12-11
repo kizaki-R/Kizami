@@ -10,6 +10,8 @@ import com.kizakiworks.kizami.core.model.UsageSnapshot
 import com.kizakiworks.kizami.core.model.WindowType
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
@@ -70,6 +72,62 @@ fun resetCountdown(resetsAt: Instant?, now: Instant): String? {
         totalMinutes < 60 * 24 ->
             stringResource(R.string.ds_reset_in_hours, totalMinutes / 60, totalMinutes % 60)
         else -> stringResource(R.string.ds_reset_in_days, left.toDays())
+    }
+}
+
+/**
+ * 重置的絕對時刻,用手機的時區與語言:今天只寫「15:09」,一週內加星期「週日 16:53」,更遠加日期「12/20 16:53」。
+ * 倒數講「還要多久」,這個講「是幾點」——使用者要排工作時兩個都會想知道。
+ */
+fun resetClock(resetsAt: Instant?, now: Instant, zone: ZoneId = ZoneId.systemDefault()): String? {
+    if (resetsAt == null) return null
+    val at = resetsAt.atZone(zone)
+    val today = now.atZone(zone).toLocalDate()
+    val days = java.time.temporal.ChronoUnit.DAYS.between(today, at.toLocalDate())
+    val pattern = when {
+        days <= 0 -> "HH:mm"
+        days < 7 -> "EEE HH:mm"
+        else -> "M/d HH:mm"
+    }
+    return DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(at)
+}
+
+/** 倒數加絕對時刻:「2 小時 47 分後重置 · 15:09」。詳情頁用,卡片寬度放不下。 */
+@Composable
+fun resetCountdownWithClock(resetsAt: Instant?, now: Instant): String? {
+    val countdown = resetCountdown(resetsAt, now) ?: return null
+    val clock = resetClock(resetsAt, now) ?: return countdown
+    return "$countdown · $clock"
+}
+
+/** 卡片上並排窗口用的極短標籤:5H / 週 / 月。 */
+@Composable
+fun windowShortLabel(type: WindowType): String = stringResource(
+    when (type) {
+        WindowType.FIVE_HOUR -> R.string.ds_short_five_hour
+        WindowType.WEEKLY -> R.string.ds_short_weekly
+        WindowType.MONTHLY -> R.string.ds_short_monthly
+        WindowType.CREDIT -> R.string.ds_short_credit
+        WindowType.BALANCE -> R.string.ds_short_balance
+    }
+)
+
+/**
+ * 窄卡片用的極短倒數:「2時47分」「3天4時」「47分」。沒有重置時間回 null,已過期回「—」由呼叫端處理。
+ * 取整規則與 [resetCountdown] 一致,低於 5 分鐘講「即將」避免假精確。
+ */
+@Composable
+fun resetCountdownShort(resetsAt: Instant?, now: Instant): String? {
+    if (resetsAt == null) return null
+    val left = Duration.between(now, resetsAt)
+    if (left.isNegative || left.isZero) return stringResource(R.string.ds_short_reset_now)
+    val totalMinutes = left.toMinutes()
+    return when {
+        totalMinutes < 5 -> stringResource(R.string.ds_short_reset_soon)
+        totalMinutes < 60 -> stringResource(R.string.ds_short_reset_minutes, totalMinutes)
+        totalMinutes < 60 * 24 ->
+            stringResource(R.string.ds_short_reset_hours, totalMinutes / 60, totalMinutes % 60)
+        else -> stringResource(R.string.ds_short_reset_days, left.toDays(), left.toHours() % 24)
     }
 }
 

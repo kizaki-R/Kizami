@@ -2,6 +2,7 @@ package com.kizakiworks.kizami.core.datastore
 
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
+import com.kizakiworks.kizami.core.model.RingMetric
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import java.time.Duration
 
@@ -57,7 +58,9 @@ data class GaugeSettings(
      * 顯示邏輯:主數字顯示已用還是剩餘。預設 USED = 舊行為,所以升級上來的使用者看不到任何變化。
      * 只影響「怎麼呈現」:通知門檻、顏色分級、歷史圖全部仍以已用 % 為準。
      */
-    val usageDisplay: UsageDisplay = UsageDisplay.USED
+    val usageDisplay: UsageDisplay = UsageDisplay.USED,
+    /** 最上方同心圓畫哪個窗口。預設取兩者較高的,因為那才是會先撞到的上限。 */
+    val ringMetric: RingMetric = RingMetric.HIGHEST
 ) {
     /**
      * 判斷資料「過期」用的基準。自動同步關掉時間隔沒有意義,拿 0 當基準會把所有資料都判成過期,

@@ -155,8 +155,11 @@ fun RingCluster(
             .size(size)
             .describedAs(contentDescription)
     ) {
-        val strokePx = stroke.toPx()
-        val step = strokePx + gap.toPx()
+        val gapPx = gap.toPx()
+        // 環數多的時候把每圈變細,讓最內圈仍留得出中心的洞;4 圈以內維持原本的粗細
+        val room = (this.size.minDimension / 2f - MIN_HOLE.toPx()) / shown.size.coerceAtLeast(1)
+        val step = minOf(stroke.toPx() + gapPx, room)
+        val strokePx = (step - gapPx).coerceAtLeast(MIN_STROKE.toPx())
         shown.forEachIndexed { i, ring ->
             val c = if (ring.dimmed) ring.color.copy(alpha = ring.color.alpha * 0.45f) else ring.color
             drawFullRing(progress[i].value, ring.pct != null, c, colors.track, strokePx, step * i)
@@ -164,7 +167,9 @@ fun RingCluster(
     }
 }
 
-private const val MAX_CLUSTER_RINGS = 4
+private const val MAX_CLUSTER_RINGS = 5
+private val MIN_HOLE = 14.dp
+private val MIN_STROKE = 5.dp
 
 /** 連續細條,圓頭。儀表板磚 4dp、費用試算 10dp。 */
 @Composable

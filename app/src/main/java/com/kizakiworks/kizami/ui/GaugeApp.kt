@@ -194,6 +194,7 @@ fun GaugeApp(
                                 onSetAutoSync = viewModel::setAutoSync,
                                 onSetInterval = viewModel::setSyncInterval,
                                 onSetUsageDisplay = viewModel::setUsageDisplay,
+                                onSetRingMetric = viewModel::setRingMetric,
                                 onSetWifiOnly = viewModel::setWifiOnly,
                                 onSetKeepAlive = viewModel::setKeepAlive,
                                 onSetTheme = viewModel::setTheme,

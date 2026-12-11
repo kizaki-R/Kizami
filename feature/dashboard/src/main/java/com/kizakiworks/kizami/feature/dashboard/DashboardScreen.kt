@@ -10,7 +10,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,12 +59,15 @@ import com.kizakiworks.kizami.core.designsystem.component.StatusDot
 import com.kizakiworks.kizami.core.designsystem.format.formatCurrency
 import com.kizakiworks.kizami.core.designsystem.format.formatUsd
 import com.kizakiworks.kizami.core.designsystem.format.rememberNow
+import com.kizakiworks.kizami.core.designsystem.format.windowShortLabel
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.ProviderUsageView
+import com.kizakiworks.kizami.core.model.RingMetric
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import com.kizakiworks.kizami.core.model.UsagePercent
+import com.kizakiworks.kizami.core.model.UsageSnapshot
 import com.kizakiworks.kizami.core.model.WindowType
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -160,17 +162,15 @@ fun DashboardScreen(
                     }
                 }
 
-                // 兩欄磚用 chunked(2) + 每列一個 Row(IntrinsicSize.Min):同一列的兩塊磚才會等高。
-                // LazyVerticalGrid 做不到這件事,而高度參差的磚牆看起來像壞掉。
+                // 兩欄磚用 chunked(2) + 每列一個 Row。磚自己鎖成正方形,同一列的兩塊自然等高,
+                // 不必再靠 IntrinsicSize 量內容(內容多寡也就不會把磚撐成長方形)。
                 items(
                     count = (state.providers.size + 1) / 2,
                     key = { rowIndex -> state.providers[rowIndex * 2].provider.key }
                 ) { rowIndex ->
                     val pair = state.providers.drop(rowIndex * 2).take(2)
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         pair.forEach { view ->
@@ -381,14 +381,18 @@ private fun ClusterCard(state: DashboardUiState, now: Instant) {
 
     val display = state.usageDisplay
 
-    val rings = state.providers.map { view ->
+    // 每家環與圖例用同一個窗口(由設定決定);兩處各挑一次會讓環和數字對不上
+    val shown = state.providers.map { it.ringSnapshot(state.ringMetric) }
+
+    val rings = state.providers.mapIndexed { i, view ->
+        val snap = shown[i]
         // used 只拿來決定顏色;環長度走 UsagePercent.arc,剩餘模式 = 剩餘 %
-        val used = view.primary
+        val used = snap
             ?.takeUnless { ProviderCatalog.isPolicyBlocked(view.provider) }
             ?.takeIf { it.windowType != WindowType.BALANCE }
             ?.utilizationPct
         // 很久沒更新的數字不畫進環(空成底軌,與圖例的「—」一致);顏色仍照已用值
-        val veryStale = view.primary?.let { it.windowType != WindowType.BALANCE && it.isVeryStale(now) } == true
+        val veryStale = snap?.let { it.windowType != WindowType.BALANCE && it.isVeryStale(now) } == true
         val brand = Color(view.brand.dotColor)
         ClusterRing(
             pct = if (veryStale) null else UsagePercent.arc(used, display),
@@ -400,8 +404,12 @@ private fun ClusterCard(state: DashboardUiState, now: Instant) {
     // 圖例的值同時是環的文字替代:整組環只念一次。
     // 百分比要講明「已使用 / 剩餘」,異常、「—」、金額照舊直接念
     val paused = stringResource(R.string.dashboard_legend_blocked)
-    val legends = state.providers.map { view ->
-        if (ProviderCatalog.isPolicyBlocked(view.provider)) LegendValue(paused) else legendValue(view, issue, display, now)
+    val legends = state.providers.mapIndexed { i, view ->
+        if (ProviderCatalog.isPolicyBlocked(view.provider)) {
+            LegendValue(paused)
+        } else {
+            legendValue(view, shown[i], issue, display, now, tagged = state.ringMetric == RingMetric.HIGHEST)
+        }
     }
     val legendA11y = if (display == UsageDisplay.USED) R.string.dashboard_legend_a11y_used else R.string.dashboard_legend_a11y_left
     val description = state.providers.indices.map { i ->
@@ -455,6 +463,16 @@ private fun ClusterCard(state: DashboardUiState, now: Instant) {
                         if (broken) {
                             Text(text = issue, style = typography.caption, color = colors.critical, maxLines = 1)
                         } else {
+                            // 「較高者」模式下同一排可能是 5H 也可能是週,不標就不知道在講哪個
+                            legends[i].tag?.let { tag ->
+                                Text(
+                                    text = tag,
+                                    style = typography.micro.copy(fontWeight = FontWeight.Bold),
+                                    color = colors.textTertiary,
+                                    maxLines = 1
+                                )
+                                Spacer(Modifier.width(6.dp))
+                            }
                             Text(
                                 text = legends[i].text,
                                 style = typography.caption.copy(
@@ -463,7 +481,7 @@ private fun ClusterCard(state: DashboardUiState, now: Instant) {
                                     fontWeight = FontWeight.ExtraBold,
                                     fontFeatureSettings = "tnum"
                                 ),
-                                color = if (blocked) colors.textTertiary else colors.percentColor(view.utilizationPct),
+                                color = if (blocked) colors.textTertiary else colors.percentColor(shown[i]?.utilizationPct),
                                 maxLines = 1
                             )
                         }
@@ -475,21 +493,32 @@ private fun ClusterCard(state: DashboardUiState, now: Instant) {
 }
 
 /** 圖例的一格:[isPercent] 為 true 才需要讀屏補上「已使用 / 剩餘」。 */
-private data class LegendValue(val text: String, val isPercent: Boolean = false)
+private data class LegendValue(val text: String, val isPercent: Boolean = false, val tag: String? = null)
 
 /**
  * 圖例右邊的值:百分比(跟著主數字);餘額型給金額(它沒有百分比);異常 / 沒資料各自的字。
  * 很久沒更新的百分比不秀(見 UsageSnapshot.isVeryStale),與磚上的「—」一致。
  */
-private fun legendValue(view: ProviderUsageView, issue: String, display: UsageDisplay, now: Instant): LegendValue {
-    val primary = view.primary
+@Composable
+private fun legendValue(
+    view: ProviderUsageView,
+    primary: UsageSnapshot?,
+    issue: String,
+    display: UsageDisplay,
+    now: Instant,
+    tagged: Boolean
+): LegendValue {
     val big = primary?.let { UsagePercent.big(it.utilizationPct, display) }
     return when {
         view.isBroken() -> LegendValue(issue)
         primary == null -> LegendValue("—")
         primary.windowType == WindowType.BALANCE -> LegendValue(formatCurrency(primary.remaining ?: 0.0, primary.currency))
         big == null || primary.isVeryStale(now) -> LegendValue("—")
-        else -> LegendValue("$big%", isPercent = true)
+        else -> LegendValue(
+            "$big%",
+            isPercent = true,
+            tag = if (tagged && primary.windowType != WindowType.BALANCE) windowShortLabel(primary.windowType) else null
+        )
     }
 }
 

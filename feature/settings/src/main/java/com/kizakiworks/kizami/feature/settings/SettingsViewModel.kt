@@ -14,6 +14,7 @@ import com.kizakiworks.kizami.core.datastore.SyncInterval
 import com.kizakiworks.kizami.core.datastore.ThemeMode
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.ProviderState
+import com.kizakiworks.kizami.core.model.RingMetric
 import com.kizakiworks.kizami.core.model.SourceTier
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +117,8 @@ class SettingsViewModel(
     fun setTheme(mode: ThemeMode) = launch { graph.settings.setTheme(mode) }
 
     fun setDensity(density: CardDensity) = launch { graph.settings.setDensity(density) }
+
+    fun setRingMetric(metric: RingMetric) = launch { graph.settings.setRingMetric(metric) }
 
     fun setUsageDisplay(mode: UsageDisplay) = launch {
         graph.settings.setUsageDisplay(mode)

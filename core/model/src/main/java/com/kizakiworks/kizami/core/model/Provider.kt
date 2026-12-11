@@ -3,7 +3,7 @@ package com.kizakiworks.kizami.core.model
 /**
  * 品牌識別。enum 用品牌名,對應的 connector 模組用公司名(CHATGPT = connector:codex)。
  *
- * 只收訂閱型的四家。
+ * 只收訂閱型的幾家。
  * Kimi / GLM / DeepSeek 屬於「API 餘額」型——查的是加值餘額而不是訂閱額度,
  * 跟這個 app 的主題(訂閱還剩多少)其實是兩回事。
  * [fromKey] 對舊資料回 null,所以資料庫裡殘留的那幾家會被安靜忽略,不必寫遷移。
@@ -12,7 +12,8 @@ enum class ProviderId(val key: String) {
     CLAUDE("claude"),
     CHATGPT("chatgpt"),
     GEMINI("gemini"),
-    GROK("grok");
+    GROK("grok"),
+    OPENCODE_GO("opencode_go");
 
     companion object {
         fun fromKey(key: String): ProviderId? = entries.firstOrNull { it.key == key }
@@ -61,7 +62,8 @@ object ProviderCatalog {
         ProviderBrand(ProviderId.CLAUDE, "Claude", 0xFFF4A57F, 0xFFE08A5F, "https://claude.ai/settings/usage"),
         ProviderBrand(ProviderId.CHATGPT, "ChatGPT", 0xFF5FD3B5, 0xFF3FB59A, "https://chatgpt.com/#settings"),
         ProviderBrand(ProviderId.GEMINI, "Antigravity", 0xFF7F9BFF, 0xFF5B7CFF, "https://gemini.google.com/u/0/settings/usage"),
-        ProviderBrand(ProviderId.GROK, "Grok", 0xFFDDE1E8, 0xFF8B5CF6, "https://grok.com/settings")
+        ProviderBrand(ProviderId.GROK, "Grok", 0xFFDDE1E8, 0xFF8B5CF6, "https://grok.com/settings"),
+        ProviderBrand(ProviderId.OPENCODE_GO, "OpenCode Go", 0xFFC9E265, 0xFF8FB93A, "https://opencode.ai/auth")
     ).associateBy { it.id }
 
     fun brand(id: ProviderId): ProviderBrand = brands.getValue(id)
@@ -74,11 +76,12 @@ object ProviderCatalog {
      */
     fun isPolicyBlocked(id: ProviderId): Boolean = id == ProviderId.GEMINI
 
-    /** 儀表板預設排序,同時是環境光四個角落(左上、右上、左下、右下)的分配。 */
+    /** 儀表板預設排序,。 */
     val defaultOrder: List<ProviderId> = listOf(
         ProviderId.CLAUDE,
         ProviderId.CHATGPT,
         ProviderId.GROK,
+        ProviderId.OPENCODE_GO,
         ProviderId.GEMINI
     )
 }

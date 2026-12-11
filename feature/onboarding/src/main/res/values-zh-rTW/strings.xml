@@ -20,10 +20,12 @@
 
     <string name="onboarding_claude_instructions">用你有 Pro 或 Max 方案的 Anthropic 帳號登入 claude.ai。登入完成後 Kizami 會直接讀一次用量,讀到了才算連上。</string>
     <string name="onboarding_grok_instructions">用你有 SuperGrok 方案的 X / xAI 帳號登入。</string>
+    <string name="onboarding_opencodego_instructions">OpenCode Go 沒有給第三方 app 的登入流程,只能用 API key。到 OpenCode 主控台的 Account → Personal API keys → Add API key 建立。如果你是擁有者或管理員,權限請選「Read only」,或選「Restricted」並把 Usage 設成 Read,讓這把 key 不能呼叫模型。把 key(以 oc_sk_ 開頭)貼在下面。</string>
     <string name="onboarding_manual_instructions">去該家的官方用量頁看一眼,再把百分比記回來。</string>
 
     <string name="onboarding_claude_risk">你在瀏覽器登入 claude.ai 並授權(授權頁會寫 Claude Code,不是 Kizami),Kizami 用拿到的 token 讀用量窗口,絕不代發任何 prompt。Anthropic 的官方條款不允許第三方 app 提供 Claude.ai 登入或保存其憑證,也沒有把「只讀用量」列為例外;端點本身沒有公開文件,隨時可能被擋。是否使用請自行判斷。</string>
     <string name="onboarding_grok_risk">xAI 的使用政策明文禁止自動化存取。Kizami 只是低頻讀取你的限流數字,但依然踩在條文字面上。是否使用請自行判斷。</string>
+    <string name="onboarding_opencodego_risk">API key 等同密碼。Kizami 把它加密存在這支手機上,只送到 opencode.ai 讀取你的用量,絕不用來呼叫模型。權限完整的 key 萬一外洩,別人可以花掉你的額度,所以請盡量用唯讀或受限的。如果畫面顯示「HTTP 403」被拒絕,可能是這個權限等級不能讀用量,訊息會原樣顯示伺服器的話。</string>
     <string name="onboarding_generic_risk">這是未文件化的端點,可能無預警改變或停止運作。</string>
 
     <string name="onboarding_error_auth">被拒絕。檢查一下憑證再試。</string>

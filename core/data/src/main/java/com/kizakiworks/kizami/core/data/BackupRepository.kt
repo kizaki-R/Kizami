@@ -7,6 +7,7 @@ import com.kizakiworks.kizami.core.datastore.SettingsStore
 import com.kizakiworks.kizami.core.datastore.SyncInterval
 import com.kizakiworks.kizami.core.datastore.ThemeMode
 import com.kizakiworks.kizami.core.model.ProviderId
+import com.kizakiworks.kizami.core.model.RingMetric
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import java.time.Instant
 import kotlinx.serialization.SerialName
@@ -44,6 +45,7 @@ class BackupRepository(
                 notify80 = current.notifyThreshold80,
                 notify95 = current.notifyThreshold95,
                 usageDisplay = current.usageDisplay.name,
+                ringMetric = current.ringMetric.name,
                 enabledProviders = current.enabledProviders.map { it.key },
                 providerOrder = current.providerOrder.map { it.key }
             ),
@@ -170,6 +172,7 @@ class BackupRepository(
             ThemeMode.entries.firstOrNull { it.name == dto.theme }?.let { settings.setTheme(it) }
             // 舊備份沒有這個欄位(null)就不動現有設定;陌生的值經 fromStored 退回預設,不會讓匯入失敗
             dto.usageDisplay?.let { settings.setUsageDisplay(UsageDisplay.fromStored(it)) }
+            dto.ringMetric?.let { settings.setRingMetric(RingMetric.fromStored(it)) }
         }
 
         return ImportResult.Success(
@@ -213,7 +216,8 @@ internal data class SettingsDto(
     @SerialName("enabled_providers") val enabledProviders: List<String>,
     @SerialName("provider_order") val providerOrder: List<String>,
     /** 較晚加入的欄位:一定要有預設值,舊備份檔(沒有這個 key)才讀得進來。 */
-    @SerialName("usage_display") val usageDisplay: String? = null
+    @SerialName("usage_display") val usageDisplay: String? = null,
+    @SerialName("ring_metric") val ringMetric: String? = null
 )
 
 @Serializable

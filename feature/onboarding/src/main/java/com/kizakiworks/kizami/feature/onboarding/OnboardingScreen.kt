@@ -470,6 +470,7 @@ private fun instructionText(key: String): String = stringResource(
         "grok_instructions" -> R.string.onboarding_grok_instructions
         "codex_instructions" -> R.string.onboarding_codex_instructions
         "gemini_instructions" -> R.string.onboarding_gemini_instructions
+        "opencodego_instructions" -> R.string.onboarding_opencodego_instructions
         else -> R.string.onboarding_manual_instructions
     }
 )
@@ -481,6 +482,7 @@ private fun riskText(key: String): String = stringResource(
         "gemini_risk" -> R.string.onboarding_gemini_risk
         "grok_risk" -> R.string.onboarding_grok_risk
         "codex_risk" -> R.string.onboarding_codex_risk
+        "opencodego_risk" -> R.string.onboarding_opencodego_risk
         else -> R.string.onboarding_generic_risk
     }
 )

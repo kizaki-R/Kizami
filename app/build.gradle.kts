@@ -75,6 +75,7 @@ dependencies {
     implementation(project(":connector:manual"))
     implementation(project(":connector:claude"))
     implementation(project(":connector:grok"))
+    implementation(project(":connector:opencodego"))
     implementation(project(":connector:codex"))
     implementation(project(":connector:gemini"))
     implementation(project(":feature:dashboard"))

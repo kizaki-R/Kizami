@@ -8,6 +8,7 @@ import com.kizakiworks.kizami.core.data.DataGraph
 import com.kizakiworks.kizami.core.data.UsageRefresher
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.ProviderUsageView
+import com.kizakiworks.kizami.core.model.RingMetric
 import com.kizakiworks.kizami.core.model.SourceTier
 import com.kizakiworks.kizami.core.model.UsageDisplay
 import java.time.Duration
@@ -27,7 +28,8 @@ data class DashboardUiState(
     val pollInterval: Duration = Duration.ofMinutes(30),
     val onboarded: Boolean = false,
     /** 主數字顯示已用還是剩餘;顏色與門檻不看它(見 UsagePercent / GaugeColors)。 */
-    val usageDisplay: UsageDisplay = UsageDisplay.USED
+    val usageDisplay: UsageDisplay = UsageDisplay.USED,
+    val ringMetric: RingMetric = RingMetric.HIGHEST
 ) {
     val hasProviders: Boolean get() = providers.isNotEmpty()
 
@@ -61,7 +63,8 @@ class DashboardViewModel(private val graph: DataGraph, private val registry: Con
                         monthlyTotalUsd = monthly,
                         pollInterval = settings.freshnessBase,
                         onboarded = settings.onboarded,
-                        usageDisplay = settings.usageDisplay
+                        usageDisplay = settings.usageDisplay,
+                        ringMetric = settings.ringMetric
                     )
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
