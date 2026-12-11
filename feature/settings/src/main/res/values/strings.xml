@@ -29,6 +29,10 @@
     <string name="settings_ring_weekly">Weekly</string>
     <string name="settings_ring_highest">Higher</string>
     <string name="settings_ring_metric_hint">Which window the rings at the top draw. Higher picks whichever is closer to its limit and the list labels it.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_hint">The language of the whole app. It applies right away.</string>
+    <string name="settings_replay_tour">Replay the intro</string>
+    <string name="settings_replay_tour_hint">Show the first-launch tour again.</string>
     <string name="settings_auto_sync">Auto sync</string>
     <string name="settings_auto_sync_hint">Fetch usage in the background. Off means refresh by hand only.</string>
     <string name="settings_display_logic">Display logic</string>

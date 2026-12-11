@@ -42,6 +42,7 @@ import androidx.navigation.navArgument
 import com.kizakiworks.kizami.WorkManagerRefresher
 import com.kizakiworks.kizami.connector.api.ConnectorRegistry
 import com.kizakiworks.kizami.core.data.DataGraph
+import com.kizakiworks.kizami.core.datastore.AppLanguage
 import com.kizakiworks.kizami.core.designsystem.component.GaugeBackground
 import com.kizakiworks.kizami.core.designsystem.component.LocalNavAnimatedVisibilityScope
 import com.kizakiworks.kizami.core.designsystem.component.LocalSharedTransitionScope
@@ -74,6 +75,9 @@ fun GaugeApp(
     glows: List<Color?> = emptyList(),
     startProvider: ProviderId? = null,
     onStartProviderHandled: () -> Unit = {},
+    language: AppLanguage = AppLanguage.EN,
+    onSetLanguage: (AppLanguage) -> Unit = {},
+    onReplayTour: () -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
     val context = LocalContext.current
@@ -191,6 +195,9 @@ fun GaugeApp(
                                 onToggleProvider = viewModel::setProviderEnabled,
                                 onMoveProvider = viewModel::moveProvider,
                                 onOpenProviderSetup = { navController.navigate("onboarding/${it.key}") },
+                                language = language,
+                                onSetLanguage = onSetLanguage,
+                                onReplayTour = onReplayTour,
                                 onSetAutoSync = viewModel::setAutoSync,
                                 onSetInterval = viewModel::setSyncInterval,
                                 onSetUsageDisplay = viewModel::setUsageDisplay,

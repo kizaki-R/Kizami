@@ -60,7 +60,12 @@ data class GaugeSettings(
      */
     val usageDisplay: UsageDisplay = UsageDisplay.USED,
     /** 最上方同心圓畫哪個窗口。預設取兩者較高的,因為那才是會先撞到的上限。 */
-    val ringMetric: RingMetric = RingMetric.HIGHEST
+    val ringMetric: RingMetric = RingMetric.HIGHEST,
+    /**
+     * 首次開啟導覽看過了沒。預設 true:設定還沒從磁碟讀進來的那一瞬間不能先閃出導覽。
+     * 真正的初值見 [tourSeenFrom]。
+     */
+    val tourSeen: Boolean = true
 ) {
     /**
      * 判斷資料「過期」用的基準。自動同步關掉時間隔沒有意義,拿 0 當基準會把所有資料都判成過期,

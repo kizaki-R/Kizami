@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import com.kizakiworks.kizami.core.data.DataGraph
+import com.kizakiworks.kizami.core.datastore.AppLanguageStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +38,11 @@ import kotlinx.coroutines.withContext
  * 使用者可在設定關掉(`keepAliveService`)——關掉就退回 WorkManager,那條較省電但較不可靠。
  */
 class UsageMonitorService : Service() {
+
+    /** 套用 app 內選的語言:通知、widget 設定頁、服務裡取字串都靠這一層。 */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(base))
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     private var loop: Job? = null

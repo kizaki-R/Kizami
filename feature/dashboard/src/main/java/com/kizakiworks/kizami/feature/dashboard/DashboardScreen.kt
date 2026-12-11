@@ -149,7 +149,7 @@ fun DashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item(key = "title") {
-                    TitleRow(onRefresh = onRefresh, onOpenSettings = onOpenSettings)
+                    TitleRow(onRefresh = onRefresh)
                 }
 
                 item(key = "overview") {
@@ -258,12 +258,12 @@ fun DashboardScreen(
     }
 }
 
-/** 標題列:Kizami 字樣 + 兩顆玻璃圓鈕(刷新、設定)。 */
+/**
+ * 標題列:Kizami 字樣 + 一顆玻璃圓鈕(刷新)。
+ * 設定已經在底欄,不在這裡再放一顆(同一個入口出現兩次只會讓人懷疑兩個是不是一樣的)。
+ */
 @Composable
-private fun TitleRow(
-    onRefresh: () -> Unit,
-    onOpenSettings: () -> Unit
-) {
+private fun TitleRow(onRefresh: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -281,12 +281,6 @@ private fun TitleRow(
             icon = GaugeIcons.Refresh,
             contentDescription = stringResource(R.string.dashboard_refresh),
             onClick = onRefresh
-        )
-        Spacer(Modifier.width(8.dp))
-        GlassIconButton(
-            icon = GaugeIcons.Sliders,
-            contentDescription = stringResource(R.string.dashboard_open_settings),
-            onClick = onOpenSettings
         )
     }
 }

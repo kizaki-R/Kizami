@@ -2,6 +2,7 @@ package com.kizakiworks.kizami.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
 import com.kizakiworks.kizami.core.data.DataGraph
+import com.kizakiworks.kizami.core.datastore.AppLanguageStore
 import com.kizakiworks.kizami.core.designsystem.component.BrandDot
 import com.kizakiworks.kizami.core.designsystem.component.GaugeIcons
 import com.kizakiworks.kizami.core.designsystem.component.GaugeSurface
@@ -54,6 +56,11 @@ import kotlinx.coroutines.launch
  * 只列**已啟用**的 provider——把使用者根本沒開的家列出來只是噪音。
  */
 class GaugeWidgetConfigActivity : ComponentActivity() {
+
+    /** 套用 app 內選的語言:通知、widget 設定頁、服務裡取字串都靠這一層。 */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(base))
+    }
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 

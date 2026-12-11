@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kizakiworks.kizami.core.data.BackupRepository
+import com.kizakiworks.kizami.core.datastore.AppLanguage
 import com.kizakiworks.kizami.core.datastore.SyncInterval
 import com.kizakiworks.kizami.core.datastore.ThemeMode
 import com.kizakiworks.kizami.core.designsystem.component.BrandDot
@@ -81,6 +82,9 @@ fun SettingsScreen(
     onToggleProvider: (ProviderId, Boolean) -> Unit,
     onMoveProvider: (ProviderId, Int) -> Unit,
     onOpenProviderSetup: (ProviderId) -> Unit,
+    language: AppLanguage,
+    onSetLanguage: (AppLanguage) -> Unit,
+    onReplayTour: () -> Unit,
     onSetAutoSync: (Boolean) -> Unit,
     onSetRingMetric: (RingMetric) -> Unit,
     onSetInterval: (SyncInterval) -> Unit,
@@ -156,6 +160,8 @@ fun SettingsScreen(
 
         item(key = "general") {
             SettingsSection(stringResource(R.string.settings_section_general)) {
+                LanguagePicker(language, onSetLanguage)
+                HairlineDivider()
                 SwitchRow(
                     title = stringResource(R.string.settings_auto_sync),
                     subtitle = stringResource(R.string.settings_auto_sync_hint),
@@ -281,6 +287,12 @@ fun SettingsScreen(
 
         item(key = "about") {
             SettingsSection(stringResource(R.string.settings_section_about)) {
+                GaugeRow(
+                    title = stringResource(R.string.settings_replay_tour),
+                    subtitle = stringResource(R.string.settings_replay_tour_hint),
+                    onClick = onReplayTour
+                )
+                HairlineDivider()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                     Text(
                         text = stringResource(R.string.settings_disclaimer),
@@ -528,6 +540,38 @@ private fun IntervalPicker(current: SyncInterval, onSelect: (SyncInterval) -> Un
  * 「顯示邏輯」:主數字顯示已用還是剩餘。版型照抄 [IntervalPicker](標題 + 分段 + hint),
  * 兩列才會對齊。只影響怎麼呈現——顏色、門檻、通知、歷史圖永遠依已用量,hint 裡有講。
  */
+/**
+ * app 內的語言。選項只有兩個語言本身的名字(不隨目前語言翻譯,才找得到回去的路);
+ * 選取狀態是「實際生效的語言」,所以跟隨系統的人也會看到其中一個被選起來。
+ */
+@Composable
+private fun LanguagePicker(current: AppLanguage, onSelect: (AppLanguage) -> Unit) {
+    val colors = GaugeTheme.colors
+    val options = listOf(AppLanguage.ZH_TW, AppLanguage.EN)
+    val labels = listOf("繁體中文", "English")
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            stringResource(R.string.settings_language),
+            style = GaugeTheme.typography.bodyMedium,
+            color = colors.textPrimary
+        )
+        PillSegmented(
+            options = labels,
+            selectedIndex = options.indexOf(current).coerceAtLeast(0),
+            onSelect = { onSelect(options[it]) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            stringResource(R.string.settings_language_hint),
+            style = GaugeTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.textSecondary
+        )
+    }
+}
+
 @Composable
 private fun RingMetricPicker(current: RingMetric, onSelect: (RingMetric) -> Unit) {
     val colors = GaugeTheme.colors

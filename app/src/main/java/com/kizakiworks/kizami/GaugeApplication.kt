@@ -1,6 +1,7 @@
 package com.kizakiworks.kizami
 
 import android.app.Application
+import android.content.Context
 import com.kizakiworks.kizami.connector.api.ConnectorRegistry
 import com.kizakiworks.kizami.connector.claude.ClaudeConnector
 import com.kizakiworks.kizami.connector.codex.CodexConnector
@@ -10,6 +11,7 @@ import com.kizakiworks.kizami.connector.manual.ManualConnector
 import com.kizakiworks.kizami.connector.manual.ManualUsageSource
 import com.kizakiworks.kizami.connector.opencodego.OpenCodeGoConnector
 import com.kizakiworks.kizami.core.data.DataGraph
+import com.kizakiworks.kizami.core.datastore.AppLanguageStore
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.oauth.OAuthProviders
@@ -30,6 +32,11 @@ import kotlinx.coroutines.launch
  * 都只需要動這個檔案。
  */
 class GaugeApplication : Application() {
+
+    /** 套用 app 內選的語言:通知、widget 設定頁、服務裡取字串都靠這一層。 */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(base))
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

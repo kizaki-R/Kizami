@@ -1,6 +1,7 @@
 package com.kizakiworks.kizami.core.data
 
 import com.kizakiworks.kizami.core.database.GaugeDatabase
+import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.Subscription
 import kotlinx.coroutines.flow.Flow
@@ -15,7 +16,10 @@ class SubscriptionRepository(db: GaugeDatabase) {
 
     /** 月支出總覽。停用的方案不計入——使用者可能只是暫時退訂。 */
     fun observeMonthlyTotalUsd(): Flow<Double> =
-        observeAll().map { subs -> subs.filter { it.enabled }.sumOf { it.monthlyPriceUsd } }
+        observeAll().map { subs ->
+            // 條款不允許的家(Antigravity)沒有在用,不能把它的預設月費算進總額
+            subs.filter { it.enabled && !ProviderCatalog.isPolicyBlocked(it.provider) }.sumOf { it.monthlyPriceUsd }
+        }
 
     /**
      * 每個要顯示的 provider 都有一筆訂閱,月費預設 [DEFAULT_MONTHLY_USD],使用者自己改。
@@ -25,7 +29,7 @@ class SubscriptionRepository(db: GaugeDatabase) {
      */
     suspend fun ensureDefaults(providers: Collection<ProviderId>) {
         val existing = dao.all().map { it.provider }.toSet()
-        providers.filter { it.key !in existing }.forEach {
+        providers.filter { it.key !in existing && !ProviderCatalog.isPolicyBlocked(it) }.forEach {
             upsert(
                 Subscription(
                     provider = it,

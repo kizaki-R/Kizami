@@ -6,4 +6,32 @@
     <string name="tab_settings">設定</string>
     <string name="detail_pager_group">第 %1$d 頁,共 %2$d 頁</string>
     <string name="detail_pager_go_to">前往 %1$s</string>
+
+    <string name="tour_start">開始</string>
+    <string name="tour_next">下一步</string>
+    <string name="tour_done">開始使用</string>
+    <string name="tour_welcome_title">歡迎使用 Kizami</string>
+    <string name="tour_welcome_body">一個 APP 統一查看你的 AI 訂閱還剩多少。</string>
+    <string name="tour_connect_title">連接你的服務</string>
+    <string name="tour_connect_body">授權你有訂閱的方案,依提示登入。自動讀取最新用量。</string>
+    <string name="tour_method_browser">瀏覽器登入</string>
+    <string name="tour_method_key">貼上 API key</string>
+    <string name="tour_connect_note">OpenCode Go 請建立「唯讀」key,Kizami 只拿它讀用量。</string>
+    <string name="tour_card_title">怎麼看一張卡</string>
+    <string name="tour_card_used">已用 2%</string>
+    <string name="tour_card_row_5h">5H</string>
+    <string name="tour_card_row_week">週</string>
+    <string name="tour_card_t_5h">4 時 54 分</string>
+    <string name="tour_card_t_week">5 天 10 時</string>
+    <string name="tour_card_point_1">大數字是主窗口(5 小時)的剩餘</string>
+    <string name="tour_card_point_2">每一列是一個窗口:百分比、進度條、重置倒數</string>
+    <string name="tour_card_point_3">點卡片看歷史與精確重置時刻</string>
+    <string name="tour_safe_title">安全,而且會提醒你</string>
+    <string name="tour_safe_1_title">絕不代發 prompt</string>
+    <string name="tour_safe_1_body">只讀用量數字,不會用你的額度對話。</string>
+    <string name="tour_safe_2_title">憑證只留在這支手機</string>
+    <string name="tour_safe_2_body">加密儲存,沒有後端,也不寫進任何紀錄。</string>
+    <string name="tour_safe_3_title">80% 與 95% 提醒你</string>
+    <string name="tour_safe_3_body">接近上限時通知,重置前不必一直打開看。</string>
+    <string name="tour_safe_disclaimer">這是非官方 app,僅供測試,不提供保證。使用可能違反服務商條款,風險自負。</string>
 </resources>

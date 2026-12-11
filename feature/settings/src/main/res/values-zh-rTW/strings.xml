@@ -29,6 +29,10 @@
     <string name="settings_ring_weekly">每週</string>
     <string name="settings_ring_highest">較高者</string>
     <string name="settings_ring_metric_hint">最上方的同心圓畫哪個窗口。「較高者」取離上限比較近的那個,右邊清單會標出是哪一個。</string>
+    <string name="settings_language">語言</string>
+    <string name="settings_language_hint">切換整個 app 的顯示語言,立即生效。</string>
+    <string name="settings_replay_tour">重看導覽</string>
+    <string name="settings_replay_tour_hint">再看一次第一次開啟時的導覽。</string>
     <string name="settings_auto_sync">自動同步</string>
     <string name="settings_auto_sync_hint">在背景抓用量。關閉後只能手動刷新。</string>
     <string name="settings_display_logic">顯示邏輯</string>

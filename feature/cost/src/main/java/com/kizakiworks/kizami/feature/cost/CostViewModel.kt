@@ -31,7 +31,7 @@ class CostViewModel(private val graph: DataGraph) : ViewModel() {
 
         // visibleProviders 而不是 providerOrder:在設定關掉的 provider 就是使用者說「我沒有這個」,
         // 讓它繼續出現在方案清單裡等於要他每次都重新忽略一次
-        val rows = settings.visibleProviders.map { provider ->
+        val rows = settings.visibleProviders.filterNot(ProviderCatalog::isPolicyBlocked).map { provider ->
             SubscriptionRow(provider = provider, subscription = byProvider[provider])
         }
 

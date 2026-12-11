@@ -4,7 +4,6 @@
     <string name="dashboard_monthly_spend">本月訂閱</string>
     <string name="dashboard_per_month">/ 月</string>
     <string name="dashboard_refresh">重新整理</string>
-    <string name="dashboard_open_settings">設定</string>
     <string name="dashboard_loading">載入中…</string>
     <string name="dashboard_subtitle">追蹤 %1$d 個方案</string>
     <string name="dashboard_subtitle_issues">追蹤 %1$d 個方案 · %2$d 個需要處理</string>

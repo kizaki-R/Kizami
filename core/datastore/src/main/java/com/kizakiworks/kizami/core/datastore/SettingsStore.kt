@@ -38,6 +38,8 @@ class SettingsStore(context: Context) {
 
     suspend fun setUsageDisplay(mode: UsageDisplay) = edit { it[Keys.USAGE_DISPLAY] = mode.name }
 
+    suspend fun setTourSeen(value: Boolean) = edit { it[Keys.TOUR_SEEN] = value }
+
     suspend fun setRingMetric(metric: RingMetric) = edit { it[Keys.RING_METRIC] = metric.name }
 
     suspend fun setNotify80(value: Boolean) = edit { it[Keys.NOTIFY_80] = value }
@@ -110,6 +112,7 @@ class SettingsStore(context: Context) {
         val AUTO_SYNC = booleanPreferencesKey("auto_sync")
         val USAGE_DISPLAY = stringPreferencesKey("usage_display")
         val RING_METRIC = stringPreferencesKey("ring_metric")
+        val TOUR_SEEN = booleanPreferencesKey("tour_seen")
         val PLAN_AUTOFILLED = stringPreferencesKey("plan_autofilled_providers")
     }
 
@@ -142,6 +145,13 @@ class SettingsStore(context: Context) {
         onboarded = this[Keys.ONBOARDED] ?: false,
         keepAliveService = this[Keys.KEEP_ALIVE] ?: true,
         usageDisplay = UsageDisplay.fromStored(this[Keys.USAGE_DISPLAY]),
-        ringMetric = RingMetric.fromStored(this[Keys.RING_METRIC])
+        ringMetric = RingMetric.fromStored(this[Keys.RING_METRIC]),
+        tourSeen = tourSeenFrom(this[Keys.TOUR_SEEN], this[Keys.ONBOARDED])
     )
 }
+
+/**
+ * 導覽看過了沒。沒存過時:已經設定過的老使用者(onboarded)視為看過,不會在升級後被擋住;
+ * 全新安裝(沒存過、也沒 onboarded)才會看到導覽。
+ */
+internal fun tourSeenFrom(stored: Boolean?, onboarded: Boolean?): Boolean = stored ?: (onboarded ?: false)
