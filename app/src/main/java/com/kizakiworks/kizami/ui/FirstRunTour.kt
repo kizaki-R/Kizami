@@ -343,6 +343,7 @@ private fun ColumnScope.CardPage() {
         NumberedLine(1, stringResource(R.string.tour_card_point_1))
         NumberedLine(2, stringResource(R.string.tour_card_point_2))
         NumberedLine(3, stringResource(R.string.tour_card_point_3))
+        NumberedLine(4, stringResource(R.string.tour_card_point_4))
     }
 }
 

@@ -26,6 +26,7 @@
     <string name="tour_card_point_1">The big number is what is left in the main window (5 hours)</string>
     <string name="tour_card_point_2">Each row is one window: percent, bar and time to reset</string>
     <string name="tour_card_point_3">Tap a card for history and exact reset times</string>
+    <string name="tour_card_point_4">Pull down on the overview to refresh right away</string>
     <string name="tour_safe_title">Safe, and it tells you in time</string>
     <string name="tour_safe_1_title">Never sends a prompt</string>
     <string name="tour_safe_1_body">It only reads usage numbers and never spends your allowance.</string>

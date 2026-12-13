@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -36,22 +36,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.kizakiworks.kizami.core.designsystem.component.BrandDot
 import com.kizakiworks.kizami.core.designsystem.component.ClusterRing
 import com.kizakiworks.kizami.core.designsystem.component.GaugeIcons
 import com.kizakiworks.kizami.core.designsystem.component.GaugeSurface
-import com.kizakiworks.kizami.core.designsystem.component.GlassIconButton
 import com.kizakiworks.kizami.core.designsystem.component.GlassSurface
-import com.kizakiworks.kizami.core.designsystem.component.IconTapTarget
 import com.kizakiworks.kizami.core.designsystem.component.PillButton
 import com.kizakiworks.kizami.core.designsystem.component.RingCluster
 import com.kizakiworks.kizami.core.designsystem.component.StatusChip
@@ -79,12 +87,6 @@ import java.time.Instant
  */
 private val contentGutter = 16.dp
 
-/**
- * IconTapTarget 是 48dp 觸控盒包一顆 19dp 圖示,圖示邊緣其實內縮 (48 - 19) / 2 = 14.5dp。
- * 玻璃列的刷新鈕仍用它,把整顆往外推 14.5dp:視覺邊緣落在 gutter 上,觸控盒吃進留白。
- */
-private val iconOpticalNudge = 14.5.dp
-
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
@@ -102,12 +104,12 @@ fun DashboardScreen(
     val hazeState = rememberHazeState()
     val pullState = rememberPullToRefreshState()
 
-    // 總覽(index 1,前面多了一列標題)整個捲出畫面之後,玻璃列才浮出。
+    // 總覽(index 0)整個捲出畫面之後,玻璃列才浮出。
     // 舊條件的 firstVisibleItemScrollOffset > 40 是「像素」不是 dp,在 3x 螢幕上約 13dp 就成立,
     // 玻璃列會在總覽還看得見的時候疊上來——同一批資訊同時出現兩次。
     // 用 index 就不需要猜總覽有多高,也保證兩層永遠不同時在場。
     val barVisible by remember {
-        derivedStateOf { listState.firstVisibleItemIndex > 1 }
+        derivedStateOf { listState.firstVisibleItemIndex > 0 }
     }
     val barAlpha by animateFloatAsState(if (barVisible) 1f else 0f, tween(220), label = "topBar")
 
@@ -134,12 +136,14 @@ fun DashboardScreen(
                 modifier =
                 Modifier
                     .fillMaxSize()
-                    .hazeSource(hazeState),
+                    .hazeSource(hazeState)
+                    .fadeUnderStatusBar(statusInset.calculateTopPadding()),
                 contentPadding =
                 PaddingValues(
                     start = contentGutter,
                     end = contentGutter,
-                    top = statusInset.calculateTopPadding() + 8.dp,
+                    // 要大於狀態列淡出的結束點(見 fadeUnderStatusBar),停在頂端時才不會被淡到
+                    top = statusInset.calculateTopPadding() + 18.dp,
                     // GaugeApp 傳進來的是 navInset + 82dp,而 bar 實際只佔 navInset + 74dp
                     // (62dp 高 + 12dp 底距),等於已經自帶 8dp 餘裕。再加 12dp,
                     // 最後一項離 bar 頂緣正好 20dp。底部留白由這裡一手決定,
@@ -148,12 +152,8 @@ fun DashboardScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                item(key = "title") {
-                    TitleRow(onRefresh = onRefresh)
-                }
-
                 item(key = "overview") {
-                    OverviewHeader(state = state)
+                    OverviewHeader(state = state, onRefresh = onRefresh)
                 }
 
                 if (state.hasProviders) {
@@ -210,8 +210,8 @@ fun DashboardScreen(
         }
 
         // 頂部玻璃列。alpha 0 不等於不存在:Compose 的命中測試不看 alpha,
-        // 全透明的玻璃列照樣會把觸控吃掉。它的刷新鈕與標題列右側的玻璃鈕落在同一帶 x,
-        // 在列表頂端時垂直方向還會相疊——不把整條拿掉,點設定就可能變成刷新。
+        // 全透明的玻璃列照樣會把觸控吃掉。在列表頂端時它會蓋住標題列,
+        // 不把整條拿掉,下拉刷新的起手就會被它吃掉。
         // 用 alpha 當條件而不是 barVisible,淡出動畫才播得完再消失。
         if (barAlpha > 0f) {
             Box(
@@ -225,32 +225,21 @@ fun DashboardScreen(
                     shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
                     blurRadius = 22.dp
                 ) {
-                    Row(
+                    // 用 Box 不用 Row:字標要對整條列置中,不受右邊狀態點有幾顆影響
+                    Box(
                         modifier =
                         Modifier
                             .fillMaxWidth()
                             .padding(top = statusInset.calculateTopPadding())
                             .padding(start = contentGutter, end = contentGutter, top = 6.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = stringResource(R.string.dashboard_title),
-                            style = GaugeTheme.typography.title,
-                            color = colors.textPrimary
-                        )
-                        Spacer(Modifier.weight(1f))
+                        Wordmark(letterHeight = 18.dp, onRefresh = onRefresh)
                         // 這裡刻意不再放一次金額。玻璃列是總覽捲走後的「濃縮版」,
-                        // 濃縮的價值在於補上此刻看不到的東西——你在哪一頁、四家健不健康、還能刷新;
+                        // 濃縮的價值在於補上此刻看不到的東西——你在哪一頁、四家健不健康;
                         // 而金額在總覽已經是主角,Cost 分頁還會再講一次。同一個數字在畫面上出現兩次,
                         // 第二次不會更有用,只會讓人懷疑兩邊算的是不是同一件事。
-                        StatusDotRow(state.providers)
-                        Spacer(Modifier.width(10.dp))
-                        IconTapTarget(
-                            icon = GaugeIcons.Refresh,
-                            contentDescription = stringResource(R.string.dashboard_refresh),
-                            onClick = onRefresh,
-                            modifier = Modifier.offset(x = iconOpticalNudge)
-                        )
+                        Box(Modifier.align(Alignment.CenterEnd)) { StatusDotRow(state.providers) }
                     }
                 }
             }
@@ -259,30 +248,46 @@ fun DashboardScreen(
 }
 
 /**
- * 標題列:Kizami 字樣 + 一顆玻璃圓鈕(刷新)。
- * 設定已經在底欄,不在這裡再放一顆(同一個入口出現兩次只會讓人懷疑兩個是不是一樣的)。
+ * 內容鑽到透明的狀態列底下時自己淡出,不在系統的狀態列上蓋任何底色(Fitz:不要動系統)。
+ * 用 DstIn 遮的是內容的透明度,背後的環境光照常透出。淡出結束點不超過列表的上邊距,停在頂端時看不出差別。
  */
-@Composable
-private fun TitleRow(onRefresh: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .padding(start = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = stringResource(R.string.dashboard_title),
-            style = GaugeTheme.typography.title.copy(fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.02).em),
-            color = GaugeTheme.colors.textPrimary
-        )
-        Spacer(Modifier.weight(1f))
-        GlassIconButton(
-            icon = GaugeIcons.Refresh,
-            contentDescription = stringResource(R.string.dashboard_refresh),
-            onClick = onRefresh
+private fun Modifier.fadeUnderStatusBar(statusBar: Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color.Black),
+                startY = statusBar.toPx(),
+                endY = (statusBar + 18.dp).toPx()
+            ),
+            blendMode = BlendMode.DstIn
         )
     }
+
+/**
+ * 發光字標(brand-kit-neon 的 wordmark-neon.svg 轉成的位圖;光暈是模糊濾鏡,向量圖示畫不出來)。
+ * 原圖 610×240、字高 100、四周各 70 是光暈留白,所以用字高換算整張尺寸;左右留白對稱,整張置中字就置中。
+ * 拿掉刷新鈕後 TalkBack 使用者沒有下拉手勢可用,補一個自訂動作。
+ */
+@Composable
+private fun Wordmark(letterHeight: Dp, onRefresh: () -> Unit) {
+    val refresh = stringResource(R.string.dashboard_refresh)
+    val unit = letterHeight / 100f
+    Image(
+        painter = painterResource(R.drawable.wordmark_neon),
+        contentDescription = stringResource(R.string.dashboard_title),
+        modifier = Modifier
+            .size(width = unit * 610f, height = unit * 240f)
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(refresh) {
+                        onRefresh()
+                        true
+                    }
+                )
+            }
+    )
 }
 
 /**
@@ -290,44 +295,55 @@ private fun TitleRow(onRefresh: () -> Unit) {
  * 膠囊的點是這頁少數會出現綠色的地方:有問題的家 → critical,否則 ok。
  */
 @Composable
-private fun OverviewHeader(state: DashboardUiState) {
+private fun OverviewHeader(state: DashboardUiState, onRefresh: () -> Unit) {
     val colors = GaugeTheme.colors
     val typography = GaugeTheme.typography
 
-    Column(
-        modifier = Modifier.padding(horizontal = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp)
     ) {
-        Text(
-            text = stringResource(R.string.dashboard_monthly_spend),
-            style = typography.caption.copy(fontSize = 13.sp, lineHeight = 18.sp),
-            color = colors.textSecondary
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(
+            modifier = Modifier.alignBy(LastBaseline),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Text(
-                text = formatUsd(state.monthlyTotalUsd),
-                style = typography.display,
-                color = colors.textPrimary,
-                modifier = Modifier.alignByBaseline()
+                text = stringResource(R.string.dashboard_monthly_spend),
+                style = typography.caption.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                color = colors.textSecondary
             )
-            Text(
-                text = stringResource(R.string.dashboard_per_month),
-                style = typography.body,
-                color = colors.textSecondary,
-                modifier = Modifier.alignByBaseline()
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = formatUsd(state.monthlyTotalUsd),
+                    style = typography.display,
+                    color = colors.textPrimary,
+                    modifier = Modifier.alignByBaseline()
+                )
+                Text(
+                    text = stringResource(R.string.dashboard_per_month),
+                    style = typography.body,
+                    color = colors.textSecondary,
+                    modifier = Modifier.alignByBaseline()
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        // 右欄的底緣當成基線,膠囊就和金額數字的底部切齊
+        Column(
+            modifier = Modifier.alignBy { it.measuredHeight },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Wordmark(letterHeight = 20.dp, onRefresh = onRefresh)
+            StatusChip(
+                dotColor = when {
+                    state.loading -> colors.textTertiary
+                    state.unhealthyCount > 0 -> colors.critical
+                    else -> colors.ok
+                },
+                text = subtitleFor(state)
             )
         }
-
-        StatusChip(
-            dotColor = when {
-                state.loading -> colors.textTertiary
-                state.unhealthyCount > 0 -> colors.critical
-                else -> colors.ok
-            },
-            text = subtitleFor(state),
-            modifier = Modifier.padding(top = 6.dp)
-        )
     }
 }
 

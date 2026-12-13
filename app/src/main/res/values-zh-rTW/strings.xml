@@ -26,6 +26,7 @@
     <string name="tour_card_point_1">大數字是主窗口(5 小時)的剩餘</string>
     <string name="tour_card_point_2">每一列是一個窗口:百分比、進度條、重置倒數</string>
     <string name="tour_card_point_3">點卡片看歷史與精確重置時刻</string>
+    <string name="tour_card_point_4">在總覽往下拉,立即更新用量</string>
     <string name="tour_safe_title">安全,而且會提醒你</string>
     <string name="tour_safe_1_title">絕不代發 prompt</string>
     <string name="tour_safe_1_body">只讀用量數字,不會用你的額度對話。</string>
