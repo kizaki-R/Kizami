@@ -65,7 +65,11 @@ data class GaugeSettings(
      * 首次開啟導覽看過了沒。預設 true:設定還沒從磁碟讀進來的那一瞬間不能先閃出導覽。
      * 真正的初值見 [tourSeenFrom]。
      */
-    val tourSeen: Boolean = true
+    val tourSeen: Boolean = true,
+    /** 「稍後再說」之後,這個時間(epoch 毫秒)以前不再為通知權限彈窗。 */
+    val notificationNagAfter: Long = 0L,
+    /** 同上,背景執行(電池最佳化)。 */
+    val batteryNagAfter: Long = 0L
 ) {
     /**
      * 判斷資料「過期」用的基準。自動同步關掉時間隔沒有意義,拿 0 當基準會把所有資料都判成過期,

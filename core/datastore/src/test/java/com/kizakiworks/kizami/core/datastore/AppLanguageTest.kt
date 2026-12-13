@@ -29,8 +29,9 @@ class AppLanguageTest {
         assertTrue(tourSeenFrom(stored = null, onboarded = true))
         assertFalse(tourSeenFrom(stored = null, onboarded = false))
         assertFalse(tourSeenFrom(stored = null, onboarded = null))
-        // 明確存過的值優先:「重看導覽」會把它設回 false
-        assertFalse(tourSeenFrom(stored = false, onboarded = true))
+        // 設定過的使用者永遠算看過(不能被導覽的權限關卡卡住),存過的 true 也算
+        assertTrue(tourSeenFrom(stored = false, onboarded = true))
         assertTrue(tourSeenFrom(stored = true, onboarded = false))
+        assertFalse(tourSeenFrom(stored = false, onboarded = false))
     }
 }

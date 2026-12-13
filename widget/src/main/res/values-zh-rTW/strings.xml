@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_label">Kizami</string>
-    <string name="widget_description">一眼看完用量。可調整大小:單一數字、單一方案、或全部方案。</string>
+    <string name="widget_description">單一方案一眼看完(2×2)。加到桌面時選要顯示哪一個。</string>
 
     <string name="widget_config_title">Widget</string>
     <string name="widget_config_subtitle">選擇這個 widget 要顯示什麼。之後長按 widget 可以改。</string>
@@ -11,4 +11,21 @@
     <!-- 2×2 環中央的小字:主數字的另一面 -->
     <string name="widget_small_left">剩 %1$d%%</string>
     <string name="widget_small_used">已用 %1$d%%</string>
+    <string name="widget_wide_label_ring">Kizami · 圓環</string>
+    <string name="widget_wide_label_list">Kizami · 清單</string>
+    <string name="widget_wide_description">一列顯示最多五個方案(1×4);拉成兩列可同時看 5 小時與每週。</string>
+    <string name="widget_wide_list_description">一家一行,5 小時與每週並排。預設兩列高,可再拉大。</string>
+    <string name="widget_wide_title_two">5 小時與每週</string>
+    <string name="widget_label_5h">5H</string>
+    <string name="widget_label_week">週</string>
+    <string name="widget_label_month">月</string>
+    <string name="widget_label_credit">額度</string>
+    <string name="widget_label_balance">餘額</string>
+    <string name="widget_cd_soon">即將</string>
+    <string name="widget_cd_minutes">%1$d分</string>
+    <string name="widget_cd_hours">%1$d時%2$d分</string>
+    <string name="widget_cd_days">%1$d天%2$d時</string>
+    <string name="widget_empty_title">Kizami</string>
+    <string name="widget_empty_body">還沒有方案</string>
+    <string name="widget_issue">連線異常</string>
 </resources>

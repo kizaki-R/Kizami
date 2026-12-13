@@ -34,4 +34,33 @@
     <string name="tour_safe_3_title">Alerts at 80% and 95%</string>
     <string name="tour_safe_3_body">Get notified near the limit, no need to keep checking.</string>
     <string name="tour_safe_disclaimer">Unofficial app, for testing only, no warranty. Using it may violate a provider\'s terms; use at your own risk.</string>
+
+    <string name="tour_wait_permissions">Allow both settings first</string>
+    <string name="perm_page_title">Make alerts on time</string>
+    <string name="perm_page_body">Kizami reads usage in the background and notifies you near a limit. Both settings have to be really on for that to work.</string>
+    <string name="perm_notif_title">Notifications</string>
+    <string name="perm_notif_desc">Alerts near a limit, at reset and before billing</string>
+    <string name="perm_notif_action">Allow notifications</string>
+    <string name="perm_battery_title">Background activity</string>
+    <string name="perm_battery_desc">So the system does not stop Kizami and usage keeps updating</string>
+    <string name="perm_battery_action">Open settings</string>
+    <string name="perm_status_on">On</string>
+    <string name="perm_status_off">Off</string>
+    <string name="perm_page_footer">Come back here after changing a setting and this page updates by itself. If one is turned off later, Kizami asks again.</string>
+    <string name="perm_dialog_later">Maybe later</string>
+    <string name="perm_dialog_snooze_hint">If you choose Maybe later, Kizami asks again in 24 hours.</string>
+    <string name="perm_dialog_notif_title">Notifications are off</string>
+    <string name="perm_dialog_notif_body">Without notifications Kizami cannot warn you near a limit, at reset or before billing.</string>
+    <string name="perm_dialog_notif_action">Turn on notifications</string>
+    <string name="perm_dialog_battery_title">Background activity is restricted</string>
+    <string name="perm_dialog_battery_body">The system may stop Kizami in the background, so usage will not update and alerts will not be sent.</string>
+    <string name="perm_dialog_battery_action">Open settings</string>
+    <string name="perm_dialog_battery_hint">On some phones (Honor, Xiaomi) also allow Kizami under Auto-start.</string>
+
+    <string name="perm_vendor_title">Auto-start and background activity</string>
+    <string name="perm_vendor_action">Open startup manager</string>
+    <string name="perm_vendor_steps_honor">Phone Manager → Launch management → Kizami: turn off Auto-manage, then allow Auto-launch, Secondary launch and Run in background.</string>
+    <string name="perm_vendor_steps_xiaomi">Security → Permissions → Autostart: allow Kizami. Also set Battery saver to No restrictions for Kizami.</string>
+    <string name="perm_vendor_steps_oppo">Settings → Battery → Kizami: allow background activity and auto-launch.</string>
+    <string name="perm_vendor_steps_generic">In your phone manager, allow Kizami to auto-start and to run in the background.</string>
 </resources>

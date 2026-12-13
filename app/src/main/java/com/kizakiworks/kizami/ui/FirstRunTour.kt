@@ -33,7 +33,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,7 +53,7 @@ import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
 import kotlinx.coroutines.launch
 
-private const val LAST_PAGE = 3
+private const val LAST_PAGE = 4
 private val ContentPadding = 28.dp
 
 /**
@@ -70,11 +69,18 @@ fun FirstRunTour(
     onSetLanguage: (AppLanguage) -> Unit,
     onFinish: () -> Unit,
     glows: List<Color?>,
+    /** true = 最後一頁要兩項權限真的開了才能完成(首次安裝)。重看導覽時不擋。 */
+    gated: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val pagerState = rememberPagerState(pageCount = { LAST_PAGE + 1 })
     val page = pagerState.currentPage
     val scope = rememberCoroutineScope()
+    // 權限頁:偵測的是真實狀態,回到畫面就重讀;兩項都真的開了才能完成導覽
+    val permissionHolder = rememberPermissionState()
+    val permissions = permissionHolder.value
+    val requestNotifications = rememberNotificationRequester(permissionHolder)
+    val blocked = gated && page == LAST_PAGE && !permissions.allGranted
 
     GaugeBackground(glows = glows, modifier = modifier.fillMaxSize()) {
         Column(
@@ -99,7 +105,8 @@ fun FirstRunTour(
                         0 -> WelcomePage(language, onSetLanguage)
                         1 -> ConnectPage()
                         2 -> CardPage()
-                        else -> SafetyPage()
+                        3 -> SafetyPage()
+                        else -> PermissionPage(permissions, requestNotifications)
                     }
                 }
             }
@@ -107,16 +114,17 @@ fun FirstRunTour(
             PageDots(page, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 18.dp))
             TourButton(
                 text = stringResource(
-                    when (page) {
-                        0 -> R.string.tour_start
-                        LAST_PAGE -> R.string.tour_done
+                    when {
+                        blocked -> R.string.tour_wait_permissions
+                        page == 0 -> R.string.tour_start
+                        page == LAST_PAGE -> R.string.tour_done
                         else -> R.string.tour_next
                     }
                 ),
+                enabled = !blocked,
                 onClick = {
                     if (page == LAST_PAGE) onFinish() else scope.launch { pagerState.animateScrollToPage(page + 1) }
                 },
-                tinted = page == LAST_PAGE,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = ContentPadding).padding(bottom = 20.dp)
             )
         }
@@ -133,8 +141,8 @@ private fun LanguageToggle(current: AppLanguage, onSelect: (AppLanguage) -> Unit
     Row(
         modifier
             .clip(CircleShape)
-            .background(colors.glass)
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Color.White.copy(alpha = 0.04f))
+            .border(1.dp, Color.White.copy(alpha = 0.30f), CircleShape)
             .padding(3.dp)
     ) {
         listOf(AppLanguage.ZH_TW to "中文", AppLanguage.EN to "EN").forEach { (language, label) ->
@@ -142,8 +150,8 @@ private fun LanguageToggle(current: AppLanguage, onSelect: (AppLanguage) -> Unit
             Box(
                 Modifier
                     .clip(CircleShape)
-                    .background(if (selected) Color.White.copy(alpha = 0.22f) else Color.Transparent)
-                    .border(1.dp, if (selected) Color.White.copy(alpha = 0.30f) else Color.Transparent, CircleShape)
+                    .background(if (selected) Color.White.copy(alpha = 0.12f) else Color.Transparent)
+                    .border(1.5.dp, if (selected) Color.White.copy(alpha = 0.60f) else Color.Transparent, CircleShape)
                     .clickable(role = Role.RadioButton) { onSelect(language) }
                     .padding(horizontal = 20.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center
@@ -159,35 +167,26 @@ private fun LanguageToggle(current: AppLanguage, onSelect: (AppLanguage) -> Unit
 }
 
 /**
- * 導覽的主按鈕。玻璃藥丸(上亮下暗的半透明填色 + 細邊),不用白底實心鈕——跟底欄、詳情頁的玻璃控制項同一語言。
- * 最後一頁([tinted])加一層冷到熱的淡色漸層,提示「做完了」。
+ * 導覽的主按鈕。清楚的細邊藥丸(淡底 + 1.5dp 邊),不用白底實心鈕,也不用霧面漸層。
+ * 四頁同一個樣子:最後一頁也不加彩色漸層(試過冷到熱的淡色,比純白還難看)。
  */
 @Composable
-private fun TourButton(text: String, onClick: () -> Unit, tinted: Boolean, modifier: Modifier = Modifier) {
-    val fill = if (tinted) {
-        Brush.horizontalGradient(
-            listOf(Color(0xFF16C6B4).copy(alpha = 0.40f), Color(0xFF3A86FF).copy(alpha = 0.40f), Color(0xFF8457FF).copy(alpha = 0.40f))
-        )
-    } else {
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.08f)))
-    }
+private fun TourButton(text: String, onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
+    val alpha = if (enabled) 1f else 0.4f
     Box(
         modifier
             .height(56.dp)
             .clip(CircleShape)
-            .background(fill)
-            .border(
-                1.dp,
-                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0.10f))),
-                CircleShape
-            )
-            .clickable(role = Role.Button, onClick = onClick),
+            // 平的淡底 + 清楚的細邊。之前的上亮下暗白色漸層看起來霧霧的(像白內障),所以不要漸層
+            .background(Color.White.copy(alpha = 0.05f * alpha))
+            .border(1.5.dp, Color.White.copy(alpha = 0.55f * alpha), CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text,
             style = GaugeTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
-            color = GaugeTheme.colors.textPrimary
+            color = GaugeTheme.colors.textPrimary.copy(alpha = alpha)
         )
     }
 }

@@ -52,7 +52,10 @@ AI subscriptions and puts them on one dashboard. The name comes from 刻み, the
   real price yourself
 - Usage history charts
 - Notifications at 80% and 95%
-- Home screen widgets in four sizes
+- Home screen widgets: a 2×2 tile for one plan; a resizable rings widget (one row shows the 5-hour ring,
+  two rows add the weekly ring inside); and a two-row list with 5-hour and weekly side by side
+- Checks the permissions background sync needs, and points Honor, Huawei, Xiaomi, OPPO and vivo users to
+  their phone's own auto-start settings
 - Export and import (credentials are never included)
 
 ## How to use
@@ -73,7 +76,9 @@ Good to know:
 - **Used or left?** *Settings → Display logic* flips the big number between what you used and what remains.
 - **Rings.** *Settings → Ring shows* picks the 5-hour window, the weekly window, or whichever is closer to its limit.
 - **Sync.** Every 5, 15, 30 or 60 minutes, or off. Five minutes needs the background monitor, because the system's own scheduler cannot run more often than every 15 minutes.
-- **Widgets.** Long-press the home screen, open *Widgets* and look for Kizami.
+- **Widgets.** Long-press the home screen, open *Widgets* and look for Kizami. They redraw after every sync.
+- **Background sync on some phones.** Vendor battery managers can stop it. On Honor and Huawei turn off
+  automatic management under *App launch* and enable all three manual switches.
 - **OpenCode Go shows "—" for the 5-hour window?** That window only starts when you first use your allowance, so there is nothing to count down yet.
 
 ## What it deliberately does not do
@@ -101,7 +106,7 @@ Good to know:
 
 ## Build from source
 
-There are no published releases. You need JDK 17 or newer and the Android SDK (Android 8.0 or newer to
+Signed APKs are on the [releases page](https://github.com/kizaki-R/Kizami/releases). To build it yourself you need JDK 17 or newer and the Android SDK (Android 8.0 or newer to
 run; check `gradle/libs.versions.toml` for the exact SDK levels).
 
 ```bash

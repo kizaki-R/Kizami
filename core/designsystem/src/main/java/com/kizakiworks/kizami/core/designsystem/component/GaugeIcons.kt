@@ -114,6 +114,27 @@ object GaugeIcons {
         "M16.8 3.6a2.6 2.6 0 0 1 3.6 3.6L7.6 20 3 21.5 4.5 17z"
     )
 
+    val Bell: ImageVector = lineIcon(
+        "Bell",
+        "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"
+    )
+
+    val BellOff: ImageVector = lineIcon(
+        "BellOff",
+        "M8.7 3A6 6 0 0 1 18 8c0 2.6.4 4.6.9 6 M17 17H3s3-2 3-9c0-.9.2-1.7.5-2.4 " +
+            "M10.3 21a1.94 1.94 0 0 0 3.4 0 M2 2l20 20"
+    )
+
+    val Battery: ImageVector = lineIcon(
+        "Battery",
+        "M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M22 11v2 M6 12h4"
+    )
+
+    val BatteryWarning: ImageVector = lineIcon(
+        "BatteryWarning",
+        "M4 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M22 11v2 M10 10v3 M10 15.2v.1"
+    )
+
     val Chart: ImageVector = lineIcon(
         "Chart",
         "M4 19.5V4.5 M4 19.5h16 M7.5 16l3.5-4.5 3 2.5 4.5-6"

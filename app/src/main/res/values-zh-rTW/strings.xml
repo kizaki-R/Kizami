@@ -34,4 +34,33 @@
     <string name="tour_safe_3_title">80% 與 95% 提醒你</string>
     <string name="tour_safe_3_body">接近上限時通知,重置前不必一直打開看。</string>
     <string name="tour_safe_disclaimer">這是非官方 app,僅供測試,不提供保證。使用可能違反服務商條款,風險自負。</string>
+
+    <string name="tour_wait_permissions">請先完成權限允許</string>
+    <string name="perm_page_title">讓提醒準時</string>
+    <string name="perm_page_body">Kizami 要在背景讀用量、在接近上限時通知你。這兩項要真的開啟才能正常運作。</string>
+    <string name="perm_notif_title">通知</string>
+    <string name="perm_notif_desc">接近上限、重置、扣款日時提醒你</string>
+    <string name="perm_notif_action">允許通知</string>
+    <string name="perm_battery_title">背景執行</string>
+    <string name="perm_battery_desc">不被系統停掉,用量才會自動更新</string>
+    <string name="perm_battery_action">前往設定</string>
+    <string name="perm_status_on">已開啟</string>
+    <string name="perm_status_off">未開啟</string>
+    <string name="perm_page_footer">開啟後回到這裡,狀態會自動更新。之後使用中若被關掉,Kizami 會再提醒你。</string>
+    <string name="perm_dialog_later">稍後再說</string>
+    <string name="perm_dialog_snooze_hint">選「稍後再說」會在 24 小時後再提醒一次。</string>
+    <string name="perm_dialog_notif_title">通知被關閉了</string>
+    <string name="perm_dialog_notif_body">沒有通知,Kizami 就無法在用量接近上限、重置或扣款前提醒你。</string>
+    <string name="perm_dialog_notif_action">前往開啟通知</string>
+    <string name="perm_dialog_battery_title">背景執行被限制</string>
+    <string name="perm_dialog_battery_body">系統可能在背景停掉 Kizami,用量不會自動更新,提醒也送不出去。</string>
+    <string name="perm_dialog_battery_action">前往設定</string>
+    <string name="perm_dialog_battery_hint">部分手機(榮耀、小米)還要在「自動啟動」裡允許 Kizami。</string>
+
+    <string name="perm_vendor_title">自動啟動與背景活動</string>
+    <string name="perm_vendor_action">打開啟動管理</string>
+    <string name="perm_vendor_steps_honor">手機管家 → 啟動管理 → Kizami:先關閉「自動管理」,再開啟「允許自動啟動」「允許關聯啟動」「允許背景活動」。</string>
+    <string name="perm_vendor_steps_xiaomi">安全中心 → 權限 → 自動啟動:允許 Kizami。另外把 Kizami 的省電策略設成「無限制」。</string>
+    <string name="perm_vendor_steps_oppo">設定 → 電池 → Kizami:允許背景活動與自動啟動。</string>
+    <string name="perm_vendor_steps_generic">在手機管家裡允許 Kizami 自動啟動並在背景執行。</string>
 </resources>

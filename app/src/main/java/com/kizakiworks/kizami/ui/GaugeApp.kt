@@ -64,6 +64,8 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 private const val ARG_PROVIDER = "providerId"
 private const val EXIT_MS = 90
+
+/** 設定寫進 DataStore 需要一點時間;太早重繪 widget 會讀到舊值。 */
 private const val ENTER_MS = 200
 
 /** 遮罩全不透明的比例:大約正好蓋滿狀態列,多出的 12dp 才淡出。 */

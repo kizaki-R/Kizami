@@ -18,7 +18,8 @@ class RefreshWidgetAction : ActionCallback {
         parameters: ActionParameters
     ) {
         SyncScheduler.syncNow(context)
-        GaugeWidget().update(context, glanceId)
+        // 兩種小工具共用這顆 ↻,所以兩種都重畫
+        WidgetUpdater.updateAll(context)
     }
 }
 
@@ -29,9 +30,15 @@ class RefreshWidgetAction : ActionCallback {
 object WidgetUpdater {
     suspend fun updateAll(context: Context) {
         val manager = GlanceAppWidgetManager(context)
-        val widget = GaugeWidget()
-        manager.getGlanceIds(GaugeWidget::class.java).forEach { id ->
-            widget.update(context, id)
+        val tile = GaugeWidget()
+        manager.getGlanceIds(GaugeWidget::class.java).forEach { id -> tile.update(context, id) }
+        // 橫向兩種樣式各是獨立的小工具類別,getGlanceIds 要逐一問
+        val wides = listOf(
+            GaugeWideWidget() to GaugeWideWidget::class.java,
+            GaugeWideListWidget() to GaugeWideListWidget::class.java
+        )
+        wides.forEach { (widget, type) ->
+            manager.getGlanceIds(type).forEach { id -> widget.update(context, id) }
         }
     }
 }

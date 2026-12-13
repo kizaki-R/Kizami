@@ -1,25 +1,18 @@
 package com.kizakiworks.kizami
 
-import android.Manifest
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.core.content.ContextCompat
 import com.kizakiworks.kizami.core.data.DataGraph
 import com.kizakiworks.kizami.core.datastore.AppLanguage
 import com.kizakiworks.kizami.core.datastore.AppLanguageStore
@@ -42,6 +34,7 @@ import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.ui.FirstRunTour
 import com.kizakiworks.kizami.ui.GaugeApp
+import com.kizakiworks.kizami.ui.PermissionGuard
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -56,6 +49,9 @@ class MainActivity : ComponentActivity() {
      * 不重建 Activity(重建會讓整個畫面閃一下、導覽與捲動位置也要靠還原)。
      */
     private var language by mutableStateOf(AppLanguage.EN)
+
+    /** 「重看導覽」:暫時顯示導覽,不改任何存起來的設定,而且不擋權限關卡(只有首次安裝才擋)。 */
+    private var replayingTour by mutableStateOf(false)
 
     /** widget 深連結進來的目標。用 state 而不是讀 intent,才能在 app 已開著時也生效。 */
     private var pendingProvider by mutableStateOf<ProviderId?>(null)
@@ -99,7 +95,12 @@ class MainActivity : ComponentActivity() {
             ) {
                 GaugeTheme(amoled = ambientOff) {
                     // 導覽期間不跳通知權限:第一次開啟先讓人看完說明,再問
-                    if (settings.tourSeen) NotificationPermissionGate(settings)
+                    // 使用中權限被關掉就彈窗要求重新開啟(導覽期間不跳,導覽第五頁自己會處理)
+                    PermissionGuard(
+                        settings = settings,
+                        onSnoozeNotifications = { until -> scope.launch { graph.settings.snoozeNotificationNag(until) } },
+                        onSnoozeBattery = { until -> scope.launch { graph.settings.snoozeBatteryNag(until) } }
+                    )
                     Box(Modifier.fillMaxSize()) {
                         GaugeApp(
                             glows = glows,
@@ -107,13 +108,16 @@ class MainActivity : ComponentActivity() {
                             onStartProviderHandled = { pendingProvider = null },
                             language = language,
                             onSetLanguage = ::changeLanguage,
-                            onReplayTour = { scope.launch { graph.settings.setTourSeen(false) } }
+                            onReplayTour = { replayingTour = true }
                         )
-                        if (!settings.tourSeen) {
+                        if (!settings.tourSeen || replayingTour) {
                             FirstRunTour(
                                 language = language,
                                 onSetLanguage = ::changeLanguage,
-                                onFinish = { scope.launch { graph.settings.setTourSeen(true) } },
+                                gated = !replayingTour,
+                                onFinish = {
+                                    if (replayingTour) replayingTour = false else scope.launch { graph.settings.setTourSeen(true) }
+                                },
                                 glows = glows
                             )
                         }
@@ -151,31 +155,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         intent.providerFromDeepLink()?.let { pendingProvider = it }
-    }
-}
-
-/**
- * Android 13+ 要使用者點頭才能發通知。只在使用者真的開著用量提醒時才問——
- * 一進 app 就跳系統對話框是最惹人厭的那種 onboarding。
- */
-@Composable
-private fun NotificationPermissionGate(settings: GaugeSettings) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { }
-
-    val wantsNotifications = settings.notifyThreshold80 || settings.notifyThreshold95
-
-    LaunchedEffect(wantsNotifications) {
-        if (!wantsNotifications) return@LaunchedEffect
-        val granted = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }
 

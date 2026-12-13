@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小工具底板。圓角畫在 drawable 裡,不靠 view 的 outline 裁切:榮耀桌面長按進入編輯時不套用 outline,
+     用 cornerRadius 的底板會瞬間變成直角。顏色要跟 W.bg 一致。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#EB141518" />
+    <corners android:radius="28dp" />
+</shape>

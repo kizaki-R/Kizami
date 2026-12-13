@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.kizakiworks.kizami.core.model.ProviderCatalog
@@ -39,6 +40,10 @@ class SettingsStore(context: Context) {
     suspend fun setUsageDisplay(mode: UsageDisplay) = edit { it[Keys.USAGE_DISPLAY] = mode.name }
 
     suspend fun setTourSeen(value: Boolean) = edit { it[Keys.TOUR_SEEN] = value }
+
+    suspend fun snoozeNotificationNag(untilMillis: Long) = edit { it[Keys.NOTIF_NAG_AFTER] = untilMillis }
+
+    suspend fun snoozeBatteryNag(untilMillis: Long) = edit { it[Keys.BATTERY_NAG_AFTER] = untilMillis }
 
     suspend fun setRingMetric(metric: RingMetric) = edit { it[Keys.RING_METRIC] = metric.name }
 
@@ -113,6 +118,8 @@ class SettingsStore(context: Context) {
         val USAGE_DISPLAY = stringPreferencesKey("usage_display")
         val RING_METRIC = stringPreferencesKey("ring_metric")
         val TOUR_SEEN = booleanPreferencesKey("tour_seen")
+        val NOTIF_NAG_AFTER = longPreferencesKey("notification_nag_after")
+        val BATTERY_NAG_AFTER = longPreferencesKey("battery_nag_after")
         val PLAN_AUTOFILLED = stringPreferencesKey("plan_autofilled_providers")
     }
 
@@ -146,12 +153,15 @@ class SettingsStore(context: Context) {
         keepAliveService = this[Keys.KEEP_ALIVE] ?: true,
         usageDisplay = UsageDisplay.fromStored(this[Keys.USAGE_DISPLAY]),
         ringMetric = RingMetric.fromStored(this[Keys.RING_METRIC]),
-        tourSeen = tourSeenFrom(this[Keys.TOUR_SEEN], this[Keys.ONBOARDED])
+        tourSeen = tourSeenFrom(this[Keys.TOUR_SEEN], this[Keys.ONBOARDED]),
+        notificationNagAfter = this[Keys.NOTIF_NAG_AFTER] ?: 0L,
+        batteryNagAfter = this[Keys.BATTERY_NAG_AFTER] ?: 0L
     )
 }
 
 /**
- * 導覽看過了沒。沒存過時:已經設定過的老使用者(onboarded)視為看過,不會在升級後被擋住;
- * 全新安裝(沒存過、也沒 onboarded)才會看到導覽。
+ * 導覽看過了沒。**已經設定過的使用者(onboarded)一律視為看過**:導覽最後一頁要兩項權限真的開了才能完成,
+ * 老使用者不能因為升級或「重看導覽」被卡在裡面出不來。只有全新安裝(沒存過、也沒 onboarded)才會看到導覽。
+ * 「重看導覽」是暫時的畫面狀態,不改這個值。
  */
-internal fun tourSeenFrom(stored: Boolean?, onboarded: Boolean?): Boolean = stored ?: (onboarded ?: false)
+internal fun tourSeenFrom(stored: Boolean?, onboarded: Boolean?): Boolean = stored == true || onboarded == true

@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_label">Kizami</string>
-    <string name="widget_description">Usage at a glance. Resize for a single number, one plan, or every plan.</string>
+    <string name="widget_description">One plan at a glance (2×2). You choose which one when you add it.</string>
+    <string name="widget_wide_label_ring">Kizami · rings</string>
+    <string name="widget_wide_label_list">Kizami · list</string>
+    <string name="widget_wide_description">Up to five plans in one row (1×4). Stretch it to two rows to see 5-hour and weekly together.</string>
+    <string name="widget_wide_list_description">One plan per row with 5-hour and weekly side by side. Two rows tall; stretch it for more room.</string>
+    <string name="widget_wide_title_two">5-hour and weekly</string>
+    <string name="widget_label_5h">5H</string>
+    <string name="widget_label_week">Wk</string>
+    <string name="widget_label_month">Mo</string>
+    <string name="widget_label_credit">Cr</string>
+    <string name="widget_label_balance">Bal</string>
+    <string name="widget_cd_soon">soon</string>
+    <string name="widget_cd_minutes">%1$dm</string>
+    <string name="widget_cd_hours">%1$dh %2$dm</string>
+    <string name="widget_cd_days">%1$dd %2$dh</string>
+    <string name="widget_empty_title">Kizami</string>
+    <string name="widget_empty_body">No plans yet</string>
+    <string name="widget_issue">Connection issue</string>
 
     <string name="widget_config_title">Widget</string>
     <string name="widget_config_subtitle">Pick what this widget shows. You can change it later by long-pressing the widget.</string>
