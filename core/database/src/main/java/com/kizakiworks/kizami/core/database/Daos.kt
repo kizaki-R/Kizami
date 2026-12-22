@@ -108,6 +108,13 @@ interface NotificationMarkDao {
     @Query("SELECT COUNT(*) FROM notification_marks WHERE windowKey = :windowKey AND threshold = :threshold AND windowVersion = :version")
     suspend fun isMarked(windowKey: String, threshold: Int, version: Long): Int
 
+    /** 同 [isMarked],但版本容許一段範圍:重置時刻會有小幅抖動,完全相等比不出是同一個窗口。 */
+    @Query(
+        "SELECT COUNT(*) FROM notification_marks WHERE windowKey = :windowKey AND threshold = :threshold " +
+            "AND windowVersion BETWEEN :from AND :to"
+    )
+    suspend fun isMarkedBetween(windowKey: String, threshold: Int, from: Long, to: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun mark(mark: NotificationMarkEntity)
 

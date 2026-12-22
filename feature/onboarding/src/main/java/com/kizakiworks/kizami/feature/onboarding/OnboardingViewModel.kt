@@ -477,12 +477,14 @@ class OnboardingViewModel(
 
         when (val result = connector.testConnection(credentials)) {
             is ConnectorResult.Success -> {
-                graph.credentials.save(provider, credentials)
+                withContext(Dispatchers.IO) { graph.credentials.save(provider, credentials) }
                 graph.settings.setProviderEnabled(provider, true)
                 graph.settings.setOnboarded(true)
                 graph.providerState.clearKillSwitch(provider)
                 _uiState.update { it.copy(status = ConnectStatus.Connected, alreadyConnected = true) }
                 refresher.refresh(provider)
+                // 排在 refresh 之後:服務一起來就會同步一輪,剛更新過的這家會被輪詢下限擋掉,不會連打兩次
+                refresher.ensureBackgroundMonitor()
                 pendingSuccess?.invoke()
                 pendingSuccess = null
             }

@@ -1,5 +1,6 @@
 package com.kizakiworks.kizami.core.security
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
@@ -27,9 +28,14 @@ class CredentialStore(context: Context) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    /**
+     * 會等到寫進磁碟才返回,請在 IO 執行緒呼叫。不用 `apply()`:換發後舊的 refresh token 可能已經作廢,
+     * 新的還沒落地行程就被砍的話,使用者得重新登入。
+     */
+    @SuppressLint("ApplySharedPref")
     fun save(provider: ProviderId, credentials: Credentials) {
         val encoded = json.encodeToString(CredentialDto.serializer(), credentials.toDto())
-        prefs.edit().putString(provider.key, AesGcmBox.seal(secretKey, provider.key, encoded)).apply()
+        prefs.edit().putString(provider.key, AesGcmBox.seal(secretKey, provider.key, encoded)).commit()
     }
 
     fun load(provider: ProviderId): Credentials? {

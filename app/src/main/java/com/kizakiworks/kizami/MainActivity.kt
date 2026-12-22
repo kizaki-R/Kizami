@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.lifecycleScope
 import com.kizakiworks.kizami.core.data.DataGraph
 import com.kizakiworks.kizami.core.datastore.AppLanguage
 import com.kizakiworks.kizami.core.datastore.AppLanguageStore
@@ -125,6 +126,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * 每次回到前景都確認常駐服務在跑。行程若是在背景被拉起來的,Application 啟動時系統可能不准起服務
+     * (見 `UsageMonitorService.start`),而之後打開 app 不會再跑一次 Application.onCreate。
+     */
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch { WorkManagerRefresher(applicationContext).ensureBackgroundMonitor() }
     }
 
     /**

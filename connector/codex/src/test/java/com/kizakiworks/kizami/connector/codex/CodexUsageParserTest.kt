@@ -67,6 +67,45 @@ class CodexUsageParserTest {
         assertEquals(fetchedAt.plusSeconds(7200), session.resetsAt)
     }
 
+    /** openai/codex 原始碼裡 rate_limit_window_snapshot 的四個欄位。 */
+    private fun officialWindow(seconds: Long, resetAfter: Long = 100, resetAt: Long = 1785247200) =
+        """{"rate_limit":{"primary_window":{"used_percent":10,"limit_window_seconds":$seconds,""" +
+            """"reset_after_seconds":$resetAfter,"reset_at":$resetAt}}}"""
+
+    @Test
+    fun `limit_window_seconds decides the window even in the primary slot`() {
+        mapOf(
+            18_000L to WindowType.FIVE_HOUR,
+            604_800L to WindowType.WEEKLY,
+            2_592_000L to WindowType.MONTHLY
+        ).forEach { (seconds, expected) ->
+            val snapshots = checkNotNull(CodexUsageParser.parse(officialWindow(seconds), fetchedAt))
+            assertEquals("seconds=$seconds", expected, snapshots.single().windowType)
+        }
+    }
+
+    @Test
+    fun `the absolute reset time wins, so polling twice gives the same instant`() {
+        val first = checkNotNull(CodexUsageParser.parse(officialWindow(18_000, resetAfter = 7200), fetchedAt))
+        val later = fetchedAt.plusMillis(900_700)
+        val second = checkNotNull(CodexUsageParser.parse(officialWindow(18_000, resetAfter = 6300), later))
+
+        assertEquals(Instant.ofEpochSecond(1785247200), first.single().resetsAt)
+        assertEquals(first.single().resetsAt, second.single().resetsAt)
+    }
+
+    @Test
+    fun `an absurd reset value means no reset time, never an exception`() {
+        listOf(
+            """"reset_after_seconds":1e18""",
+            """"reset_at":-1""",
+            """"reset_at":"not a date""" + "\""
+        ).forEach { field ->
+            val body = """{"rate_limit":{"primary_window":{"used_percent":10,$field}}}"""
+            assertNull(field, checkNotNull(CodexUsageParser.parse(body, fetchedAt)).single().resetsAt)
+        }
+    }
+
     @Test
     fun `handles a flat payload with counts and fractions`() {
         val snapshots = checkNotNull(CodexUsageParser.parse(fixture("codex_usage_flat.json"), fetchedAt))

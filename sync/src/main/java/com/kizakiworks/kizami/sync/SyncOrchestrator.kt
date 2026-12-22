@@ -10,7 +10,6 @@ import com.kizakiworks.kizami.core.model.Credentials
 import com.kizakiworks.kizami.core.model.ProviderId
 import com.kizakiworks.kizami.core.model.SourceTier
 import com.kizakiworks.kizami.core.oauth.OAuthFlow
-import com.kizakiworks.kizami.core.oauth.OAuthResult
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.async
@@ -38,6 +37,12 @@ class SyncOrchestrator(
     private val registry: ConnectorRegistry,
     private val now: () -> Instant = Instant::now
 ) {
+
+    private val tokens = TokenRefresher(
+        load = graph.credentials::load,
+        save = graph.credentials::save,
+        exchange = { config, refreshToken -> OAuthFlow.refresh(config, refreshToken) }
+    )
 
     suspend fun syncAll(force: Boolean = false): SyncReport = coroutineScope {
         val settings = graph.settings.current()
@@ -68,7 +73,7 @@ class SyncOrchestrator(
 
         if (state.killSwitched) return Outcome.Skipped("kill_switched")
 
-        val credentials = graph.credentials.load(provider)?.let { refreshIfNeeded(provider, it, at) }
+        val credentials = tokens.current(provider, registry.automatic(provider)?.credentialSpec()?.oauth, at)
         val useAutomatic = credentials != null && registry.hasAutomatic(provider)
         val connector = registry.resolve(provider, useAutomatic)
 
@@ -114,39 +119,6 @@ class SyncOrchestrator(
                 graph.providerState.recordFailure(provider, key, backoffFor(key), at)
                 Outcome.Failed(key)
             }
-        }
-    }
-
-    /**
-     * OAuth token 快過期就先換一張。
-     *
-     * 這是 OAuth 相對於「貼 token」最實際的好處:access token 幾小時就過期,
-     * 有 refresh token 就能自己續,使用者不必每天重新連接一次。
-     * 換失敗**不清掉舊憑證**——可能只是暫時連不上,清掉就等於逼使用者重登。
-     */
-    private suspend fun refreshIfNeeded(
-        provider: ProviderId,
-        credentials: Credentials,
-        at: Instant
-    ): Credentials {
-        if (credentials !is Credentials.OAuthToken || !credentials.needsRefresh(at)) return credentials
-        val config = registry.automatic(provider)?.credentialSpec()?.oauth ?: return credentials
-        val token = credentials.refreshToken ?: return credentials
-
-        return when (val result = OAuthFlow.refresh(config, token)) {
-            is OAuthResult.Success -> {
-                // 有些 provider 換發時不回新的 refresh token,那就沿用舊的
-                val renewed = result.credentials.copy(
-                    refreshToken = result.credentials.refreshToken ?: token
-                )
-                graph.credentials.save(provider, renewed)
-                renewed
-            }
-
-            // refresh token 被撤銷了:交給下游打端點時拿 401,UI 才會正確引導重新登入
-            OAuthResult.Rejected -> credentials
-            is OAuthResult.Unexpected -> credentials
-            is OAuthResult.NetworkError -> credentials
         }
     }
 

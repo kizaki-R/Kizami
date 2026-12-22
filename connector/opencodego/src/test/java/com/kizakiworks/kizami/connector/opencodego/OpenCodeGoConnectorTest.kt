@@ -62,6 +62,17 @@ class OpenCodeGoConnectorTest {
     }
 
     @Test
+    fun `a key with characters a header cannot carry is reported, not thrown`() = runBlocking {
+        listOf("oc_sk_\u6e2c\u8a66", "oc_sk_a\nb", "oc_sk_a\u200b", "oc sk").forEach { bad ->
+            val backend = Backend(200, body)
+            val result = connector(backend).fetchUsage(Credentials.ApiKey(bad)) as ConnectorResult.AuthExpired
+            // 說明會顯示在畫面上也可能被截圖,不能把 key 帶出去
+            assertTrue(!result.detail.isNullOrBlank() && "oc_sk_" !in result.detail!!)
+            assertTrue(backend.seen.isEmpty())
+        }
+    }
+
+    @Test
     fun `403 keeps the server's wording so the user can tell a missing subscription from a weak key`() = runBlocking {
         val text = """{"type":"error","error":{"type":"EntitlementError","message":"OpenCode Go subscription required."}}"""
         val result = connector(Backend(403, text)).fetchUsage(key)

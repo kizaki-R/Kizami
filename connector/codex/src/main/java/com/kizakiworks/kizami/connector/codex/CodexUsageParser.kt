@@ -28,6 +28,9 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 object CodexUsageParser {
 
+    /** 沒有哪個窗口會超過一年;比這更久的重置倒數一定是認錯欄位。 */
+    private const val MAX_RESET_SECONDS = 366 * 86_400.0
+
     private val json = Json { ignoreUnknownKeys = true }
 
     /** 每個窗口的別名與「連長度都沒給時」的歸類。順序即優先序,新名字排前面。 */
@@ -116,29 +119,38 @@ object CodexUsageParser {
         return if (used != null && limit != null && limit > 0) used / limit * 100 else null
     }
 
-    /** 用窗口長度分類:≤ 12 小時算 5 小時窗口,更長的算週限。沒給長度時才退回欄位名的推測。 */
+    /**
+     * 用窗口長度分類:≤ 12 小時算 5 小時窗口,兩週以內算週限,更長的(30 天)算月限。
+     * 沒給長度時才退回欄位名的推測。
+     *
+     * `limit_window_seconds` 是 openai/codex 原始碼裡這個端點的正式欄位名。少讀它的話,
+     * 第一個窗口就是週限的帳號會被標成 5 小時。
+     */
     private fun JsonObject.windowType(fallback: WindowType): WindowType {
-        val minutes = num("window_minutes", "window_size_minutes")
-            ?: num("window_seconds", "window_size_seconds")?.div(60)
+        val minutes = num("limit_window_seconds", "window_seconds", "window_size_seconds")?.div(60)
+            ?: num("window_minutes", "window_size_minutes")
         return when {
             minutes == null -> fallback
             minutes <= 12 * 60 -> WindowType.FIVE_HOUR
-            minutes <= 40 * 24 * 60 -> WindowType.WEEKLY
+            minutes <= 14 * 24 * 60 -> WindowType.WEEKLY
             else -> WindowType.MONTHLY
         }
     }
 
-    /** `reset_at` 是 epoch **秒**;秒與毫秒用量級分辨,ISO 字串再兜一層。 */
+    /**
+     * 重置時刻。回應同時帶絕對值(`reset_at`)與相對值(`reset_after_seconds`)時**一律用絕對值**:
+     * 相對值加上「現在」每次都差幾百毫秒,通知會把同一個窗口當成新窗口而重複提醒。
+     */
     private fun JsonObject.resetsAt(now: Instant): Instant? {
-        num("resets_in_seconds", "reset_after_seconds", "seconds_until_reset")?.let {
-            return now.plusSeconds(it.toLong())
-        }
-        num("reset_at", "resets_at")?.let {
-            val v = it.toLong()
-            return if (v > 100_000_000_000L) Instant.ofEpochMilli(v) else Instant.ofEpochSecond(v)
-        }
-        val raw = text("reset_at") ?: text("resets_at") ?: return null
-        return runCatching { Instant.parse(raw) }.getOrNull()
+        // `reset_at` 是 epoch **秒**;秒與毫秒用量級分辨,ISO 字串再兜一層。0 或負數等於沒給
+        val absolute = num("reset_at", "resets_at")?.toLong()?.takeIf { it > 0 }
+            ?.let { if (it > 100_000_000_000L) Instant.ofEpochMilli(it) else Instant.ofEpochSecond(it) }
+            ?: (text("reset_at") ?: text("resets_at"))?.let { runCatching { Instant.parse(it) }.getOrNull() }
+
+        return absolute ?: num("resets_in_seconds", "reset_after_seconds", "seconds_until_reset")
+            // 離譜的數字會讓 Instant 或之後轉毫秒時溢位丟例外,而 parser 絕不能丟例外
+            ?.takeIf { it in 0.0..MAX_RESET_SECONDS }
+            ?.let { now.plusSeconds(it.toLong()) }
     }
 
     private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject

@@ -16,6 +16,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 
 /**
@@ -50,7 +51,7 @@ class UsageNotifier(private val context: Context) {
                 // 只發最高的那個已跨越門檻,避免 80 和 95 連發兩則
                 val crossed = thresholds.firstOrNull { pct >= it } ?: return@forEach
                 val version = snapshot.windowVersion()
-                if (marks.isMarked(snapshot.windowKey, crossed, version) > 0) return@forEach
+                if (alreadyMarked(snapshot.windowKey, crossed, version)) return@forEach
 
                 postUsage(snapshot, crossed)
                 mark(snapshot.windowKey, crossed, version, now)
@@ -76,16 +77,16 @@ class UsageNotifier(private val context: Context) {
             .filter { it.provider in visible }
             .filter { it.windowType != WindowType.BALANCE }
             .forEach { snapshot ->
-                val version = snapshot.windowVersion()
-                if (version == 0L) return@forEach
-
                 val warnedVersion = marks.lastWarnedVersion(snapshot.windowKey) ?: return@forEach
-                // 版本沒變 = 還在同一個窗口裡,還沒重置
-                if (warnedVersion == version) return@forEach
-                if (marks.isMarked(snapshot.windowKey, RESET_MARK, version) > 0) return@forEach
+                if (!hasReset(warnedVersion, snapshot.windowVersion(), now.toEpochMilli())) return@forEach
+                // 記的是「哪個被警告過的窗口」已經通知過重置,不是新窗口的版本:新窗口還沒開始用之前,
+                // ChatGPT 每次都回「現在 + 5 小時」,拿它當版本會每次同步都再通知一次。
+                // 上限不設,是因為舊版 app 留下的紀錄存的是新窗口的版本
+                val from = warnedVersion - RESET_JITTER_MILLIS
+                if (marks.isMarkedBetween(snapshot.windowKey, RESET_MARK, from, Long.MAX_VALUE) > 0) return@forEach
 
                 postReset(snapshot)
-                mark(snapshot.windowKey, RESET_MARK, version, now)
+                mark(snapshot.windowKey, RESET_MARK, warnedVersion, now)
             }
     }
 
@@ -120,6 +121,9 @@ class UsageNotifier(private val context: Context) {
     }
 
     // ── 內部 ────────────────────────────────────────────────────────────────
+
+    private suspend fun alreadyMarked(windowKey: String, threshold: Int, version: Long): Boolean =
+        marks.isMarkedBetween(windowKey, threshold, version - RESET_JITTER_MILLIS, version + RESET_JITTER_MILLIS) > 0
 
     private suspend fun mark(windowKey: String, threshold: Int, version: Long, at: Instant) {
         marks.mark(NotificationMarkEntity(windowKey, threshold, version, at.toEpochMilli()))
@@ -220,7 +224,27 @@ class UsageNotifier(private val context: Context) {
     }
 }
 
-/** 窗口的「版本」:重置時間一變就是新窗口,去重與重置偵測都靠這個。 */
+/**
+ * 同一個窗口的重置時刻容許的誤差。端點每次回的時刻可能差幾秒,不能當成新窗口;
+ * 最短的窗口是 5 小時,取 5 分鐘不會把前後兩個窗口誤認成同一個。
+ */
+internal const val RESET_JITTER_MILLIS = 5 * 60 * 1000L
+
+internal fun isSameWindow(a: Long, b: Long): Boolean = abs(a - b) <= RESET_JITTER_MILLIS
+
+/**
+ * 警告過的那個窗口是不是已經過去了。
+ *
+ * [current] 是 0(沒給重置時間)時只看時鐘:OpenCode Go 的新窗口在開始用之前不帶重置時間,
+ * 等它有值才通知,就變成使用者已經在用了才說「額度回來了」。
+ */
+internal fun hasReset(warned: Long, current: Long, now: Long): Boolean = when {
+    warned == 0L -> false
+    current == 0L -> now > warned
+    else -> !isSameWindow(warned, current)
+}
+
+/** 窗口的「版本」:重置時間明顯變了才是新窗口(見 [isSameWindow]),去重與重置偵測都靠這個。 */
 private fun UsageSnapshot.windowVersion(): Long = resetsAt?.toEpochMilli() ?: 0L
 
 private fun WindowType.labelRes(): Int = when (this) {

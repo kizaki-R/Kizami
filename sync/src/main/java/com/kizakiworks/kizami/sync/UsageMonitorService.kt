@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
@@ -50,7 +51,10 @@ class UsageMonitorService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startInForeground()
+        if (!tryStartInForeground()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         // onStartCommand 會被叫好幾次(重啟、redeliver),迴圈只該有一份
         if (loop?.isActive != true) {
             loop = scope.launch { runLoop() }
@@ -76,7 +80,8 @@ class UsageMonitorService : Service() {
                 return
             }
 
-            runCatching { syncOnce(power) }
+            // 不符合條件就跳過這一輪;連回 Wi-Fi 時還有 WorkManager 那條會補上
+            if (AutoSyncGate.allows(this, settings.wifiOnly)) runCatching { syncOnce(power) }
 
             delay(settings.syncInterval.minutes * 60_000L)
         }
@@ -100,6 +105,15 @@ class UsageMonitorService : Service() {
         } finally {
             runCatching { if (wakeLock?.isHeld == true) wakeLock.release() }
         }
+    }
+
+    /** 系統在背景自動重建服務時,一樣可能不准進前景(見 [start])。 */
+    private fun tryStartInForeground(): Boolean = try {
+        startInForeground()
+        true
+    } catch (e: IllegalStateException) {
+        Log.w(LOG_TAG, "startForeground refused", e)
+        false
     }
 
     private fun startInForeground() {
@@ -155,15 +169,28 @@ class UsageMonitorService : Service() {
     }
 
     companion object {
+        private const val LOG_TAG = "UsageMonitor"
         private const val CHANNEL_MONITOR = "gauge_monitor"
         private const val NOTIFICATION_ID = 4201
         private const val WAKELOCK_TAG = "kizami:usage_monitor"
         private const val WAKELOCK_TIMEOUT_MILLIS = 90_000L
 
-        /** 啟動(或確保正在跑)。從前景 context 或開機廣播呼叫都可以。 */
-        fun start(context: Context) {
-            val intent = Intent(context, UsageMonitorService::class.java)
-            ContextCompat.startForegroundService(context, intent)
+        /**
+         * 啟動(或確保正在跑)。
+         *
+         * Android 12+ 不准背景中的 app 起前景服務(除非已關掉電池最佳化或剛開機),會丟
+         * `ForegroundServiceStartNotAllowedException`。行程常是被 WorkManager 或小工具在背景拉起來的,
+         * 沒接住就整個 app 閃退。接住後這段時間靠 WorkManager 同步,使用者打開 app 時
+         * MainActivity 會再試一次。
+         *
+         * @return 有沒有成功送出啟動。
+         */
+        fun start(context: Context): Boolean = try {
+            ContextCompat.startForegroundService(context, Intent(context, UsageMonitorService::class.java))
+            true
+        } catch (e: IllegalStateException) {
+            Log.w(LOG_TAG, "foreground service start refused", e)
+            false
         }
 
         fun stop(context: Context) {

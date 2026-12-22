@@ -50,6 +50,8 @@ class OpenCodeGoConnector(private val client: OkHttpClient = GaugeHttp.client, p
     override suspend fun fetchUsage(credentials: Credentials): ConnectorResult<List<UsageSnapshot>> {
         val key = (credentials as? Credentials.ApiKey)?.key?.takeIf { it.isNotBlank() }
             ?: return ConnectorResult.AuthExpired()
+        // 貼上時夾帶的中文、換行或零寬字元會讓 OkHttp 組標頭時丟例外,而 connector 絕不能丟例外
+        if (!key.all { it in PRINTABLE_ASCII }) return ConnectorResult.AuthExpired(BAD_KEY_DETAIL)
 
         val request = Request.Builder()
             .url(USAGE_URL)
@@ -97,5 +99,7 @@ class OpenCodeGoConnector(private val client: OkHttpClient = GaugeHttp.client, p
         const val USAGE_URL = "https://opencode.ai/inference/go/v1/usage"
         private const val USER_AGENT = "Kizami (unofficial usage viewer; Android)"
         private const val DETAIL_CHARS = 300
+        private val PRINTABLE_ASCII = '!'..'~'
+        private const val BAD_KEY_DETAIL = "API key contains spaces or non-ASCII characters; copy it again"
     }
 }
