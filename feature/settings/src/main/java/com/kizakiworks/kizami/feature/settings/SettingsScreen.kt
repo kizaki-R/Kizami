@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -286,11 +287,18 @@ fun SettingsScreen(
         }
 
         item(key = "about") {
+            val uriHandler = LocalUriHandler.current
             SettingsSection(stringResource(R.string.settings_section_about)) {
                 GaugeRow(
                     title = stringResource(R.string.settings_replay_tour),
                     subtitle = stringResource(R.string.settings_replay_tour_hint),
                     onClick = onReplayTour
+                )
+                HairlineDivider()
+                GaugeRow(
+                    title = stringResource(R.string.settings_privacy),
+                    subtitle = stringResource(R.string.settings_privacy_hint),
+                    onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) }
                 )
                 HairlineDivider()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
@@ -304,6 +312,9 @@ fun SettingsScreen(
         }
     }
 }
+
+/** Play 要求 app 內找得到隱私權政策;內容在公開 repo 的 PRIVACY.md。 */
+private const val PRIVACY_POLICY_URL = "https://github.com/kizaki-R/Kizami/blob/main/PRIVACY.md"
 
 @Composable
 private fun transferMessage(state: SettingsUiState): String = when (state.transfer) {

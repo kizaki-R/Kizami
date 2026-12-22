@@ -61,7 +61,7 @@
             android:foregroundServiceType="specialUse|dataSync">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="usage_monitor" />
+                android:value="usage_monitor: periodically reads the user's own AI subscription usage (read-only) to update widgets and send limit alerts" />
         </service>
 
         <!-- 開機把服務拉回來。MIUI 需要使用者另外允許「自動啟動」,程式碼強迫不來 -->
