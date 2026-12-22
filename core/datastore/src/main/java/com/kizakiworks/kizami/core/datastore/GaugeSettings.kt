@@ -75,8 +75,14 @@ data class GaugeSettings(
      * 判斷資料「過期」用的基準。自動同步關掉時間隔沒有意義,拿 0 當基準會把所有資料都判成過期,
      * 所以退回 60 分鐘。儀表板與詳情頁共用這一個定義——兩頁對同一個數字說「舊了 / 沒舊」
      * 不一致,比都不標還糟。
+     *
+     * 間隔設得比 [SLOWEST_POLL_MINUTES] 短時以它為準:那幾家本來就不准抓那麼勤,
+     * 照 5 分鐘算的話,一切正常的資料也會一直被標成舊的。
      */
-    val freshnessBase: Duration get() = if (autoSync) syncInterval.duration else Duration.ofMinutes(MANUAL_FRESHNESS_MINUTES)
+    val freshnessBase: Duration
+        get() = Duration.ofMinutes(
+            if (autoSync) maxOf(syncInterval.minutes.toLong(), SLOWEST_POLL_MINUTES) else MANUAL_FRESHNESS_MINUTES
+        )
 
     /** 背景常駐服務該不該跑:要自動同步,而且使用者沒關掉常駐。 */
     val runsMonitorService: Boolean get() = onboarded && autoSync && keepAliveService
@@ -87,5 +93,8 @@ data class GaugeSettings(
 
     private companion object {
         const val MANUAL_FRESHNESS_MINUTES = 60L
+
+        /** 各家 `minPollInterval` 最長的一個(Grok 20 分)。這一層不認識 connector,所以寫死。 */
+        const val SLOWEST_POLL_MINUTES = 20L
     }
 }

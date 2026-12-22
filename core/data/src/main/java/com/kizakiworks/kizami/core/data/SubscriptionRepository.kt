@@ -14,12 +14,9 @@ class SubscriptionRepository(db: GaugeDatabase) {
     fun observeAll(): Flow<List<Subscription>> =
         dao.observeAll().map { rows -> rows.mapNotNull { it.toModel() } }
 
-    /** 月支出總覽。停用的方案不計入——使用者可能只是暫時退訂。 */
-    fun observeMonthlyTotalUsd(): Flow<Double> =
-        observeAll().map { subs ->
-            // 條款不允許的家(Antigravity)沒有在用,不能把它的預設月費算進總額
-            subs.filter { it.enabled && !ProviderCatalog.isPolicyBlocked(it.provider) }.sumOf { it.monthlyPriceUsd }
-        }
+    /** 月支出總覽。[visible] 是設定裡開著的服務,要跟費用頁列出來的一致,兩頁的總額才對得起來。 */
+    fun observeMonthlyTotalUsd(visible: Collection<ProviderId>): Flow<Double> =
+        observeAll().map { subs -> subs.counted(visible).sumOf { it.monthlyPriceUsd } }
 
     /**
      * 每個要顯示的 provider 都有一筆訂閱,月費預設 [DEFAULT_MONTHLY_USD],使用者自己改。
@@ -54,3 +51,10 @@ class SubscriptionRepository(db: GaugeDatabase) {
         const val CUSTOM_PLAN_ID = "custom"
     }
 }
+
+/**
+ * 真的在付、該算錢也該提醒扣款的訂閱。排除三種:使用者關掉計入的(可能只是暫時退訂)、
+ * 在設定關掉的服務(紀錄還留著,但那是「我沒有這個」)、條款不允許的家(Antigravity,根本沒在用)。
+ */
+fun List<Subscription>.counted(visible: Collection<ProviderId>): List<Subscription> =
+    filter { it.enabled && it.provider in visible && !ProviderCatalog.isPolicyBlocked(it.provider) }

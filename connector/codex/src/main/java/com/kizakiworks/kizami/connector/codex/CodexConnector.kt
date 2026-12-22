@@ -68,16 +68,22 @@ class CodexConnector(
         CodexSessionParser.accountIdFromToken(token)?.let { builder.header(HEADER_ACCOUNT_ID, it) }
 
         return when (val outcome = client.execute(builder.get().build())) {
-            is HttpOutcome.Ok ->
-                CodexUsageParser.parse(outcome.body, now())
-                    ?.let { ConnectorResult.Success(it) }
-                    ?: ConnectorResult.EndpointChanged("unrecognised wham/usage payload: ${outcome.body.take(SAMPLE)}")
-
-            is HttpOutcome.Unauthorized -> ConnectorResult.AuthExpired()
+            is HttpOutcome.Ok -> classify(outcome.body)
+            // 401 多半是 token 失效,403 常是別的理由;原文留著,使用者才知道是哪一種
+            is HttpOutcome.Unauthorized ->
+                ConnectorResult.AuthExpired("HTTP ${outcome.code} ${outcome.body.take(DETAIL_CHARS)}")
             is HttpOutcome.TooManyRequests -> ConnectorResult.RateLimited(outcome.retryAfter)
             is HttpOutcome.Failure -> ConnectorResult.ServerError(outcome.code)
             is HttpOutcome.Offline -> ConnectorResult.NetworkError(outcome.detail)
         }
+    }
+
+    /** 不是 JSON 多半是轉址頁或挑戰頁,重新連接即可;EndpointChanged 會停用這家,不能誤報。 */
+    private fun classify(body: String): ConnectorResult<List<UsageSnapshot>> {
+        if (!CodexUsageParser.isJsonObject(body)) return ConnectorResult.AuthExpired("response was not JSON")
+        val snapshots = CodexUsageParser.parse(body, now())
+            ?: return ConnectorResult.EndpointChanged("unrecognised wham/usage payload: ${body.take(SAMPLE)}")
+        return ConnectorResult.Success(snapshots)
     }
 
     override fun credentialSpec() = CredentialSpec(
@@ -94,6 +100,7 @@ class CodexConnector(
         /** ID 全大寫是 Codex 桌面版的原樣拼法。 */
         private const val HEADER_ACCOUNT_ID = "ChatGPT-Account-ID"
         private const val SAMPLE = 120
+        private const val DETAIL_CHARS = 300
 
         /** 誠實表明身分:這是第三方的唯讀用量工具,不假冒瀏覽器或官方客戶端。 */
         private const val USER_AGENT = "Kizami (unofficial usage viewer; Android)"

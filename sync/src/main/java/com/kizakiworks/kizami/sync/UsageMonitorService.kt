@@ -17,14 +17,16 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import com.kizakiworks.kizami.core.data.DataGraph
 import com.kizakiworks.kizami.core.datastore.AppLanguageStore
+import com.kizakiworks.kizami.core.datastore.GaugeSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 常駐前景服務:把 app 釘在背景活著,自己跑同步迴圈。
@@ -83,9 +85,15 @@ class UsageMonitorService : Service() {
             // 不符合條件就跳過這一輪;連回 Wi-Fi 時還有 WorkManager 那條會補上
             if (AutoSyncGate.allows(this, settings.wifiOnly)) runCatching { syncOnce(power) }
 
-            delay(settings.syncInterval.minutes * 60_000L)
+            // 等到時間到,或使用者改了同步設定(改成 5 分鐘不該還要先等完原本的 60 分鐘)
+            withTimeoutOrNull(settings.syncInterval.minutes * 60_000L) {
+                graph.settings.settings.first { it.syncKey() != settings.syncKey() }
+            }
         }
     }
+
+    /** 會影響這個迴圈的設定。其他設定(排序、通知…)變了不必叫醒它。 */
+    private fun GaugeSettings.syncKey() = listOf(autoSync, keepAliveService, syncInterval, wifiOnly)
 
     /** 抓一把有逾時的 wakelock 把同步跑完,免得 Doze 中途把 CPU 收走。 */
     private suspend fun syncOnce(power: PowerManager?) {

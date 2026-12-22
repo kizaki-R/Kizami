@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.kizakiworks.kizami.core.data.DataGraph
+import com.kizakiworks.kizami.core.data.counted
 import com.kizakiworks.kizami.core.database.NotificationMarkEntity
 import com.kizakiworks.kizami.core.model.ProviderCatalog
 import com.kizakiworks.kizami.core.model.Subscription
@@ -96,7 +97,7 @@ class UsageNotifier(private val context: Context) {
         val settings = graph.settings.settings.first()
         if (!settings.notifyBilling || !canNotify()) return
 
-        val due = graph.subscriptions.all().filter { it.enabled && it.billingDay != null }
+        val due = graph.subscriptions.all().counted(settings.visibleProviders).filter { it.billingDay != null }
         if (due.isEmpty()) return
 
         ensureBillingChannel()
@@ -158,15 +159,17 @@ class UsageNotifier(private val context: Context) {
 
     private fun postBilling(subscription: Subscription) {
         val brand = ProviderCatalog.brand(subscription.provider)
+        val price = String.format(Locale.US, "$%.2f", subscription.monthlyPriceUsd)
+        val plan = subscription.planName.takeIf { it.isNotBlank() }
         post(
             channelId = CHANNEL_BILLING,
             id = ("billing" + subscription.provider.key).hashCode(),
             title = context.getString(R.string.sync_billing_title, brand.displayName),
-            body = context.getString(
-                R.string.sync_billing_body,
-                String.format(Locale.US, "$%.2f", subscription.monthlyPriceUsd),
-                subscription.planName
-            )
+            body = if (plan != null) {
+                context.getString(R.string.sync_billing_body, price, plan)
+            } else {
+                context.getString(R.string.sync_billing_body_no_plan, price)
+            }
         )
     }
 

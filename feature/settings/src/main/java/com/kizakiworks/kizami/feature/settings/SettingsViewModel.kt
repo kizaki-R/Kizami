@@ -166,6 +166,9 @@ class SettingsViewModel(
             is BackupRepository.ImportResult.Success -> {
                 importedCounts.value = Triple(result.subscriptions, result.snapshots, result.manualEntries)
                 transfer.value = TransferStatus.IMPORTED
+                // 備份裡帶著同步與顯示設定,不套用的話排程與小工具會停在舊設定
+                onSyncSettingsChanged(graph.settings.current())
+                onUsageDisplayChanged()
             }
             else -> transfer.value = TransferStatus.FAILED
         }

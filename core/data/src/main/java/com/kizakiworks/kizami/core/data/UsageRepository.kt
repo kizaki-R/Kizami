@@ -60,7 +60,8 @@ class UsageRepository(private val db: GaugeDatabase, private val credentials: Cr
             val primary = ProviderUsageView.pickPrimary(own)
             ProviderUsageView(
                 provider = provider,
-                planName = planNames[provider],
+                // 沒填方案名時存的是空字串,畫面會照樣畫出一顆空白膠囊
+                planName = planNames[provider]?.takeIf { it.isNotBlank() },
                 primary = primary,
                 secondary = own.filter { it !== primary },
                 state = states[provider] ?: ProviderState(provider),

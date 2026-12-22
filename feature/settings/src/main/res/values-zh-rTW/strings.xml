@@ -56,6 +56,10 @@
     <string name="settings_local_only_hint">沒有帳號、沒有伺服器、沒有分析追蹤。憑證用 Android Keystore 加密。</string>
     <string name="settings_clear_history">清除用量歷史</string>
     <string name="settings_clear_history_hint">刪除已儲存的快照。憑證與訂閱資料保留。</string>
+    <string name="settings_clear_confirm_title">清除全部用量歷史?</string>
+    <string name="settings_clear_confirm_body">所有服務已儲存的用量數字與歷史圖都會刪除,無法復原。登入狀態、月費與設定會保留。</string>
+    <string name="settings_clear_confirm_action">清除</string>
+    <string name="settings_cancel">取消</string>
 
     <string name="settings_disclaimer">Kizami 是非官方的獨立 app,僅供測試與個人研究,依現狀提供,不附任何保證。只用你提供的憑證做唯讀用量查詢,絕不代替你發送 prompt;與各 AI 公司無關,也未獲其背書。使用本 app 可能違反服務商條款並影響你的帳號,風險由你自行承擔。</string>
     <string name="settings_notify_reset">重置時通知我</string>

@@ -184,8 +184,9 @@ private fun OnboardingContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            // 一定要在 verticalScroll 前面:縮小的要是可視範圍,正在打字的欄位才會自動捲到鍵盤上方
             .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(
                 top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
                 bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp

@@ -54,7 +54,7 @@ class DashboardViewModel(private val graph: DataGraph, private val registry: Con
                         tierOf = { registry.automatic(it)?.tier ?: SourceTier.MANUAL },
                         hasAutomatic = registry::hasAutomatic
                     ),
-                    graph.subscriptions.observeMonthlyTotalUsd()
+                    graph.subscriptions.observeMonthlyTotalUsd(settings.visibleProviders)
                 ) { views, monthly ->
                     DashboardUiState(
                         loading = false,

@@ -39,6 +39,9 @@ object CodexUsageParser {
         WindowSlot(listOf("secondary_window", "secondary"), WindowType.WEEKLY)
     )
 
+    fun isJsonObject(body: String): Boolean =
+        runCatching { json.parseToJsonElement(body) is JsonObject }.getOrDefault(false)
+
     private data class WindowSlot(val keys: List<String>, val fallback: WindowType)
 
     fun parse(body: String, fetchedAt: Instant): List<UsageSnapshot>? {
@@ -55,7 +58,7 @@ object CodexUsageParser {
                 windowType = window.windowType(slot.fallback),
                 utilizationPct = percent.toFloat().coerceIn(0f, 100f),
                 unit = UsageUnit.PERCENT,
-                resetsAt = window.resetsAt(fetchedAt),
+                resetsAt = window.resetsAt(fetchedAt).takeUnless { window.notStarted(percent) },
                 fetchedAt = fetchedAt,
                 source = DataSource.AUTO,
                 planName = plan
@@ -127,14 +130,25 @@ object CodexUsageParser {
      * 第一個窗口就是週限的帳號會被標成 5 小時。
      */
     private fun JsonObject.windowType(fallback: WindowType): WindowType {
-        val minutes = num("limit_window_seconds", "window_seconds", "window_size_seconds")?.div(60)
-            ?: num("window_minutes", "window_size_minutes")
+        val minutes = lengthSeconds()?.div(60)
         return when {
             minutes == null -> fallback
             minutes <= 12 * 60 -> WindowType.FIVE_HOUR
             minutes <= 14 * 24 * 60 -> WindowType.WEEKLY
             else -> WindowType.MONTHLY
         }
+    }
+
+    /**
+     * 窗口還沒開始:一點都沒用,而且「剩餘時間」等於整個窗口的長度。
+     *
+     * 這時端點給的重置時刻是「現在 + 5 小時」,每次抓都往後移(實機看過),畫出來就是一個
+     * 永遠停在 5 小時的假倒數。寧可空白。留一分鐘的餘裕給伺服器自己的取整。
+     */
+    private fun JsonObject.notStarted(percent: Double): Boolean {
+        val length = lengthSeconds() ?: return false
+        val left = num("reset_after_seconds") ?: return false
+        return percent <= 0.0 && left >= length - 60
     }
 
     /**
@@ -152,12 +166,16 @@ object CodexUsageParser {
             ?.takeIf { it in 0.0..MAX_RESET_SECONDS }
             ?.let { now.plusSeconds(it.toLong()) }
     }
-
-    private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
-
-    private fun JsonObject.num(vararg keys: String): Double? =
-        keys.firstNotNullOfOrNull { k -> runCatching { this[k]?.jsonPrimitive?.doubleOrNull }.getOrNull() }
-
-    private fun JsonObject.text(key: String): String? =
-        (this[key] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() && it != "null" }
 }
+
+private fun JsonObject.lengthSeconds(): Double? =
+    num("limit_window_seconds", "window_seconds", "window_size_seconds")
+        ?: num("window_minutes", "window_size_minutes")?.times(60)
+
+private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+
+private fun JsonObject.num(vararg keys: String): Double? =
+    keys.firstNotNullOfOrNull { k -> runCatching { this[k]?.jsonPrimitive?.doubleOrNull }.getOrNull() }
+
+private fun JsonObject.text(key: String): String? =
+    (this[key] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() && it != "null" }

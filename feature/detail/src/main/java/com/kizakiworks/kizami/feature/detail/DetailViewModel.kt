@@ -114,7 +114,7 @@ class DetailViewModel(
                 DetailUiState(
                     provider = provider,
                     loading = false,
-                    planName = subscriptions.firstOrNull { it.provider == provider }?.planName,
+                    planName = subscriptions.firstOrNull { it.provider == provider }?.planName?.takeIf { it.isNotBlank() },
                     windows = own.sortedBy { it.windowType.ordinal },
                     primary = primary,
                     history = points.map { it.second },

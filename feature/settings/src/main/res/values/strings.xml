@@ -56,6 +56,10 @@
     <string name="settings_local_only_hint">No account, no server, no analytics. Credentials are encrypted with the Android Keystore.</string>
     <string name="settings_clear_history">Clear usage history</string>
     <string name="settings_clear_history_hint">Removes stored snapshots. Credentials and subscriptions stay.</string>
+    <string name="settings_clear_confirm_title">Clear all usage history?</string>
+    <string name="settings_clear_confirm_body">This deletes the saved readings and charts of every service and cannot be undone. Sign-ins, prices and settings stay.</string>
+    <string name="settings_clear_confirm_action">Clear</string>
+    <string name="settings_cancel">Cancel</string>
 
     <string name="settings_disclaimer">Kizami is an unofficial, independent app for testing and personal research, provided as is with no warranty. It only reads usage with credentials you provide and never sends prompts for you. It is not affiliated with or endorsed by any AI provider. Using it may violate a provider\'s terms and put your account at risk; you use it at your own risk.</string>
     <string name="settings_notify_reset">Tell me when it resets</string>

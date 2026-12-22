@@ -15,6 +15,7 @@
     <string name="sync_reset_title">%1$s reset</string>
     <string name="sync_reset_body">Your %1$s window is back to zero.</string>
     <string name="sync_billing_title">%1$s renews today</string>
+    <string name="sync_billing_body_no_plan">Monthly price: %1$s</string>
     <string name="sync_billing_body">%1$s for %2$s</string>
     <string name="monitor_channel_name">Background monitor</string>
     <string name="monitor_channel_desc">Keeps usage syncing in the background so your sessions stay signed in.</string>

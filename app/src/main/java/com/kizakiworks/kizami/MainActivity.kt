@@ -65,7 +65,8 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
 
-        pendingProvider = intent.providerFromDeepLink()
+        // 旋轉重建時 intent 還是同一個,導覽堆疊也已經還原;再處理一次會多疊一頁詳情
+        if (savedInstanceState == null) pendingProvider = intent.providerFromDeepLink()
         language = AppLanguageStore.effective(this)
 
         val graph = DataGraph.get(this)

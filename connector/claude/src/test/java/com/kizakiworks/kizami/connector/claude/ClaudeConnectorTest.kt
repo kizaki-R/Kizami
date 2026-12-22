@@ -73,8 +73,17 @@ class ClaudeConnectorTest {
     }
 
     @Test
-    fun `401 maps to AuthExpired`() {
-        assertEquals(ConnectorResult.AuthExpired(), fetch(RecordingBackend(401)))
+    fun `401 and 403 map to AuthExpired and keep the server's own words`() {
+        listOf(401, 403).forEach { code ->
+            val result = fetch(RecordingBackend(code, """{"error":"why"}"""))
+            assertEquals(ConnectorResult.AuthExpired("""HTTP $code {"error":"why"}"""), result)
+        }
+    }
+
+    @Test
+    fun `a page that is not JSON asks to reconnect instead of disabling the provider`() {
+        val result = fetch(RecordingBackend(200, "<html>Just a moment...</html>"))
+        assertEquals(ConnectorResult.AuthExpired("response was not JSON"), result)
     }
 
     @Test

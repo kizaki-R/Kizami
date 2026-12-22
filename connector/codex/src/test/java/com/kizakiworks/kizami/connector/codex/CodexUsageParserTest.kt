@@ -95,6 +95,21 @@ class CodexUsageParserTest {
     }
 
     @Test
+    fun `a window that has not started has no reset time, a used one does`() {
+        fun resetOf(percent: Double, after: Long) = checkNotNull(
+            CodexUsageParser.parse(
+                officialWindow(18_000, resetAfter = after).replace("\"used_percent\":10", "\"used_percent\":$percent"),
+                fetchedAt
+            )
+        ).single().resetsAt
+
+        assertNull(resetOf(percent = 0.0, after = 18_000))
+        // 剛開始用、或開了頭但還沒算到 1% 的窗口,重置時刻是真的
+        assertEquals(Instant.ofEpochSecond(1785247200), resetOf(percent = 1.0, after = 18_000))
+        assertEquals(Instant.ofEpochSecond(1785247200), resetOf(percent = 0.0, after = 17_000))
+    }
+
+    @Test
     fun `an absurd reset value means no reset time, never an exception`() {
         listOf(
             """"reset_after_seconds":1e18""",

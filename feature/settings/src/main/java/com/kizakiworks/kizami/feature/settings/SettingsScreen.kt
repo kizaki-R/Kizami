@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.kizakiworks.kizami.core.data.BackupRepository
 import com.kizakiworks.kizami.core.datastore.AppLanguage
 import com.kizakiworks.kizami.core.datastore.SyncInterval
@@ -53,6 +54,7 @@ import com.kizakiworks.kizami.core.designsystem.component.BrandDot
 import com.kizakiworks.kizami.core.designsystem.component.GaugeIcons
 import com.kizakiworks.kizami.core.designsystem.component.GaugeRow
 import com.kizakiworks.kizami.core.designsystem.component.GaugeSurface
+import com.kizakiworks.kizami.core.designsystem.component.GhostButton
 import com.kizakiworks.kizami.core.designsystem.component.GlassSwitch
 import com.kizakiworks.kizami.core.designsystem.component.HairlineDivider
 import com.kizakiworks.kizami.core.designsystem.component.Overline
@@ -108,6 +110,21 @@ fun SettingsScreen(
 
     // 排序是一個「模式」而不是每列都掛的常駐控制項:見 ProviderSettingItem 的說明
     var reordering by rememberSaveable { mutableStateOf(false) }
+    var confirmingClear by rememberSaveable { mutableStateOf(false) }
+
+    if (confirmingClear) {
+        ConfirmDialog(
+            title = stringResource(R.string.settings_clear_confirm_title),
+            body = stringResource(R.string.settings_clear_confirm_body),
+            confirm = stringResource(R.string.settings_clear_confirm_action),
+            cancel = stringResource(R.string.settings_cancel),
+            onConfirm = {
+                confirmingClear = false
+                onClearData()
+            },
+            onDismiss = { confirmingClear = false }
+        )
+    }
 
     // SAF:檔案由使用者決定放哪,app 不碰任何它沒被指定的路徑
     val exportLauncher = rememberLauncherForActivityResult(
@@ -270,7 +287,7 @@ fun SettingsScreen(
                     leading = {
                         IconTile(GaugeIcons.Trash, colors.critical)
                     },
-                    onClick = onClearData
+                    onClick = { confirmingClear = true }
                 )
                 // 匯出/匯入結果放在卡片最後一列。原本插在匯入與清除之間,訊息一出現
                 // 下面的「清除用量歷史」就整列往下跳——手指已經在往那個位置移動時最傷。
@@ -298,7 +315,8 @@ fun SettingsScreen(
                 GaugeRow(
                     title = stringResource(R.string.settings_privacy),
                     subtitle = stringResource(R.string.settings_privacy_hint),
-                    onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) }
+                    // 沒有瀏覽器的裝置會丟例外
+                    onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } }
                 )
                 HairlineDivider()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
@@ -308,6 +326,41 @@ fun SettingsScreen(
                         color = colors.textTertiary
                     )
                 }
+            }
+        }
+    }
+}
+
+/** 刪了就救不回來的動作先問一次。底板要不透明,半透明會讓後面的設定列透出來跟文字疊在一起。 */
+@Composable
+private fun ConfirmDialog(
+    title: String,
+    body: String,
+    confirm: String,
+    cancel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = GaugeTheme.colors
+    val typography = GaugeTheme.typography
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(32.dp))
+                .background(Color(0xFF181A21))
+                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(32.dp))
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(title, style = typography.title, color = colors.textPrimary)
+            Text(body, style = typography.body, color = colors.textSecondary)
+            Row(
+                modifier = Modifier.padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                GhostButton(text = cancel, onClick = onDismiss, modifier = Modifier.weight(1f))
+                GhostButton(text = confirm, onClick = onConfirm, modifier = Modifier.weight(1f), tint = colors.critical)
             }
         }
     }

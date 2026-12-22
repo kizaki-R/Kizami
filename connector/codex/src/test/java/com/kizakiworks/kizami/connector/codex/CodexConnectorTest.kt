@@ -92,8 +92,17 @@ class CodexConnectorTest {
     }
 
     @Test
-    fun `401 maps to AuthExpired`() {
-        assertEquals(ConnectorResult.AuthExpired(), fetch(backend(401)))
+    fun `401 and 403 map to AuthExpired and keep the server's own words`() {
+        listOf(401, 403).forEach { code ->
+            val result = fetch(backend(code, """{"error":"why"}"""))
+            assertEquals(ConnectorResult.AuthExpired("""HTTP $code {"error":"why"}"""), result)
+        }
+    }
+
+    @Test
+    fun `a page that is not JSON asks to reconnect instead of disabling the provider`() {
+        val result = fetch(backend(200, "<html>Just a moment...</html>"))
+        assertEquals(ConnectorResult.AuthExpired("response was not JSON"), result)
     }
 
     @Test

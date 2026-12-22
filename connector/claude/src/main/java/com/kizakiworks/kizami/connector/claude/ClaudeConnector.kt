@@ -77,7 +77,9 @@ class ClaudeConnector(
 
         return when (val outcome = client.execute(request)) {
             is HttpOutcome.Ok -> parseUsage(outcome.body)
-            is HttpOutcome.Unauthorized -> ConnectorResult.AuthExpired()
+            // 401 多半是 token 失效,403 常是別的理由;原文留著,使用者才知道是哪一種
+            is HttpOutcome.Unauthorized ->
+                ConnectorResult.AuthExpired("HTTP ${outcome.code} ${outcome.body.take(DETAIL_CHARS)}")
             is HttpOutcome.TooManyRequests -> ConnectorResult.RateLimited(outcome.retryAfter)
             is HttpOutcome.Failure -> ConnectorResult.ServerError(outcome.code)
             is HttpOutcome.Offline -> ConnectorResult.NetworkError(outcome.detail)
@@ -85,6 +87,8 @@ class ClaudeConnector(
     }
 
     private fun parseUsage(body: String): ConnectorResult<List<UsageSnapshot>> {
+        // 不是 JSON 多半是轉址頁或挑戰頁,重新連接即可;EndpointChanged 會停用這家,不能誤報
+        if (!ClaudeUsageParser.isJsonObject(body)) return ConnectorResult.AuthExpired("response was not JSON")
         val parsed = ClaudeUsageParser.parse(body, now())
             ?: return ConnectorResult.EndpointChanged("unrecognised oauth/usage payload: ${body.take(SAMPLE)}")
 
@@ -109,6 +113,7 @@ class ClaudeConnector(
         /** oauth/usage 是 beta 端點,靠這個 header 開通(值來自 openclaw 的實證)。 */
         private const val ANTHROPIC_BETA_OAUTH = "oauth-2025-04-20"
         private const val SAMPLE = 160
+        private const val DETAIL_CHARS = 300
 
         /** 誠實表明身分:這是第三方的唯讀用量工具,不假冒瀏覽器或官方客戶端。 */
         private const val USER_AGENT = "Kizami (unofficial usage viewer; Android)"

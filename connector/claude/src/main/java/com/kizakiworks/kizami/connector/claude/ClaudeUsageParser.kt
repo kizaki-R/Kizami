@@ -39,6 +39,9 @@ object ClaudeUsageParser {
 
     data class Parsed(val snapshots: List<UsageSnapshot>, val subscriptionType: String?)
 
+    fun isJsonObject(body: String): Boolean =
+        runCatching { json.parseToJsonElement(body) is JsonObject }.getOrDefault(false)
+
     /** @return null 表示回應結構完全不認得(= 端點變了)。 */
     fun parse(body: String, fetchedAt: Instant): Parsed? {
         val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return null

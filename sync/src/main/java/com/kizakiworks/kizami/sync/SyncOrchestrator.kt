@@ -1,6 +1,7 @@
 package com.kizakiworks.kizami.sync
 
 import android.content.Context
+import android.util.Log
 import com.kizakiworks.kizami.connector.api.ConnectorRegistry
 import com.kizakiworks.kizami.connector.api.ConnectorResult
 import com.kizakiworks.kizami.connector.api.UsageConnector
@@ -12,6 +13,7 @@ import com.kizakiworks.kizami.core.model.SourceTier
 import com.kizakiworks.kizami.core.oauth.OAuthFlow
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -49,7 +51,7 @@ class SyncOrchestrator(
         val providers = settings.visibleProviders
 
         val results = providers.map { provider ->
-            async { provider to syncOne(provider, force) }
+            async { provider to syncProvider(provider, force) }
         }.awaitAll()
 
         val failures = results.mapNotNull { (provider, outcome) ->
@@ -64,8 +66,15 @@ class SyncOrchestrator(
         )
     }
 
-    suspend fun syncProvider(provider: ProviderId, force: Boolean = true): Outcome =
-        syncOne(provider, force)
+    /** 一家出了沒料到的例外(資料庫、Keystore…)只算那一家失敗,不能連累其他家或讓 app 閃退。 */
+    suspend fun syncProvider(provider: ProviderId, force: Boolean = true): Outcome = guarded(
+        onError = { error ->
+            // 只記類別名:例外訊息可能夾帶請求內容
+            Log.e(LOG_TAG, "sync failed for ${provider.key}: ${error.javaClass.name}")
+            runCatching { graph.providerState.recordFailure(provider, UNKNOWN_ERROR, null, now()) }
+            Outcome.Failed(UNKNOWN_ERROR)
+        }
+    ) { syncOne(provider, force) }
 
     private suspend fun syncOne(provider: ProviderId, force: Boolean): Outcome {
         val at = now()
@@ -115,7 +124,7 @@ class SyncOrchestrator(
             }
 
             else -> {
-                val key = result.errorKey ?: "unknown"
+                val key = result.errorKey ?: UNKNOWN_ERROR
                 graph.providerState.recordFailure(provider, key, backoffFor(key), at)
                 Outcome.Failed(key)
             }
@@ -142,6 +151,8 @@ class SyncOrchestrator(
     }
 
     companion object {
+        private const val LOG_TAG = "KizamiSync"
+        private const val UNKNOWN_ERROR = "unknown"
         private val DEFAULT_RATE_LIMIT_BACKOFF: Duration = Duration.ofMinutes(30)
 
         fun from(context: Context): SyncOrchestrator {
@@ -153,3 +164,10 @@ class SyncOrchestrator(
         }
     }
 }
+
+/** 跑 [block],例外交給 [onError] 變成結果。取消不是失敗,一定要往外傳,否則協程停不下來。 */
+internal suspend fun <T> guarded(onError: suspend (Throwable) -> T, block: suspend () -> T): T =
+    runCatching { block() }.getOrElse { error ->
+        if (error is CancellationException) throw error
+        onError(error)
+    }

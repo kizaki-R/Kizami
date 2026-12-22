@@ -22,8 +22,15 @@ class SyncSettingsTest {
 
     @Test
     fun `freshness follows the interval while auto sync is on`() {
-        val settings = GaugeSettings(autoSync = true, syncInterval = SyncInterval.MIN_15)
-        assertEquals(Duration.ofMinutes(15), settings.freshnessBase)
+        val settings = GaugeSettings(autoSync = true, syncInterval = SyncInterval.MIN_60)
+        assertEquals(Duration.ofMinutes(60), settings.freshnessBase)
+    }
+
+    @Test
+    fun `a short interval does not mark healthy data stale because providers cap how often we poll`() {
+        listOf(SyncInterval.MIN_5, SyncInterval.MIN_15).forEach {
+            assertEquals(Duration.ofMinutes(20), GaugeSettings(autoSync = true, syncInterval = it).freshnessBase)
+        }
     }
 
     @Test
