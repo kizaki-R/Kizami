@@ -36,14 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -64,6 +59,7 @@ import com.kizakiworks.kizami.core.designsystem.component.PillButton
 import com.kizakiworks.kizami.core.designsystem.component.RingCluster
 import com.kizakiworks.kizami.core.designsystem.component.StatusChip
 import com.kizakiworks.kizami.core.designsystem.component.StatusDot
+import com.kizakiworks.kizami.core.designsystem.component.fadeUnderStatusBar
 import com.kizakiworks.kizami.core.designsystem.format.formatCurrency
 import com.kizakiworks.kizami.core.designsystem.format.formatUsd
 import com.kizakiworks.kizami.core.designsystem.format.rememberNow
@@ -246,24 +242,6 @@ fun DashboardScreen(
         }
     }
 }
-
-/**
- * 內容鑽到透明的狀態列底下時自己淡出,不在系統的狀態列上蓋任何底色(Fitz:不要動系統)。
- * 用 DstIn 遮的是內容的透明度,背後的環境光照常透出。淡出結束點不超過列表的上邊距,停在頂端時看不出差別。
- */
-private fun Modifier.fadeUnderStatusBar(statusBar: Dp): Modifier = this
-    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Color.Black),
-                startY = statusBar.toPx(),
-                endY = (statusBar + 18.dp).toPx()
-            ),
-            blendMode = BlendMode.DstIn
-        )
-    }
 
 /**
  * 發光字標(brand-kit-neon 的 wordmark-neon.svg 轉成的位圖;光暈是模糊濾鏡,向量圖示畫不出來)。

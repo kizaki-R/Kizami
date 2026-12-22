@@ -49,6 +49,7 @@ import com.kizakiworks.kizami.core.designsystem.component.GhostButton
 import com.kizakiworks.kizami.core.designsystem.component.IconTapTarget
 import com.kizakiworks.kizami.core.designsystem.component.Overline
 import com.kizakiworks.kizami.core.designsystem.component.PillButton
+import com.kizakiworks.kizami.core.designsystem.component.fadeUnderStatusBar
 import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 import com.kizakiworks.kizami.core.model.CredentialFieldType
 import com.kizakiworks.kizami.core.model.ProviderCatalog
@@ -180,15 +181,18 @@ private fun OnboardingContent(
     val context = LocalContext.current
     val brand = ProviderCatalog.brand(state.provider)
     val spec = state.spec
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             // 一定要在 verticalScroll 前面:縮小的要是可視範圍,正在打字的欄位才會自動捲到鍵盤上方
             .imePadding()
+            // 這頁上邊距是 0,所以淡出要在狀態列範圍內就結束
+            .fadeUnderStatusBar(statusBar, start = (-10).dp, end = 0.dp)
             .verticalScroll(rememberScrollState())
             .padding(
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                top = statusBar,
                 bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp
             )
             .padding(horizontal = 20.dp)

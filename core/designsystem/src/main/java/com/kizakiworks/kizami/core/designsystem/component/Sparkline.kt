@@ -22,10 +22,8 @@ import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
  * 用量歷史的折線。白色 2.5dp 折線、**不填面積**;
  * 25/50/75% 三條淡格線給「大概在哪」的參照,[threshold] 處一條 warn 虛線。
  *
- * 注意:`values` 是依序排的值、**不是依時間等距**,所以呼叫端不要在軸上標時刻,
- * 那等於在說謊。
- *
  * @param values 0..100 的百分比,依時間排序。
+ * @param positions 每個值在橫軸上的位置(0..1),與 [values] 等長。
  * @param color 折線色(預設白)。
  * @param endColor 最後一點的實心色,通常傳該家品牌色;白色外框讓它在折線上跳出來。
  * @param threshold 警戒線的百分比;null 不畫。
@@ -33,6 +31,7 @@ import com.kizakiworks.kizami.core.designsystem.theme.GaugeTheme
 @Composable
 fun Sparkline(
     values: List<Float>,
+    positions: List<Float>,
     modifier: Modifier = Modifier,
     height: Dp = 72.dp,
     color: Color = GaugeTheme.colors.textPrimary,
@@ -67,7 +66,7 @@ fun Sparkline(
     ) {
         // 左右各留一個終點圓的半徑,不然最後一點會被畫布邊緣切掉一半
         val pad = 5.dp.toPx()
-        val stepX = (size.width - pad * 2) / (values.size - 1)
+        fun x(i: Int) = pad + positions[i] * (size.width - pad * 2)
 
         // 固定 0–100 的縱軸:自動縮放會讓 3% 的波動看起來像雪崩
         fun y(v: Float) = size.height - (v.coerceIn(0f, 100f) / 100f) * size.height
@@ -92,8 +91,8 @@ fun Sparkline(
         }
 
         val line = Path().apply {
-            moveTo(pad, y(values.first()))
-            values.forEachIndexed { i, v -> if (i > 0) lineTo(pad + i * stepX, y(v)) }
+            moveTo(x(0), y(values.first()))
+            values.forEachIndexed { i, v -> if (i > 0) lineTo(x(i), y(v)) }
         }
 
         drawPath(
@@ -103,7 +102,7 @@ fun Sparkline(
         )
 
         // 最新一點:品牌色實心 + 白色外框,讓「現在在哪」一眼看得到
-        val end = Offset(size.width - pad, y(values.last()))
+        val end = Offset(x(values.lastIndex), y(values.last()))
         drawCircle(color = Color.White, radius = 5.dp.toPx() / 2f + 2.dp.toPx(), center = end)
         drawCircle(color = endColor, radius = 5.dp.toPx() / 2f, center = end)
     }

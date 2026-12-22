@@ -54,6 +54,7 @@ import com.kizakiworks.kizami.core.designsystem.component.Sparkline
 import com.kizakiworks.kizami.core.designsystem.component.SurfaceTone
 import com.kizakiworks.kizami.core.designsystem.component.Tag
 import com.kizakiworks.kizami.core.designsystem.component.UsageRing
+import com.kizakiworks.kizami.core.designsystem.component.fadeUnderStatusBar
 import com.kizakiworks.kizami.core.designsystem.format.formatCurrency
 import com.kizakiworks.kizami.core.designsystem.format.freshness
 import com.kizakiworks.kizami.core.designsystem.format.rememberNow
@@ -94,7 +95,9 @@ fun DetailScreen(
     val statusInset = WindowInsets.statusBars.asPaddingValues()
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .fadeUnderStatusBar(statusInset.calculateTopPadding(), start = (-10).dp, end = 0.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(
             start = 16.dp,
@@ -467,12 +470,12 @@ private fun HistoryCard(
             Spacer(Modifier.height(14.dp))
             Sparkline(
                 values = state.history,
+                positions = state.historyPositions,
                 height = 120.dp,
                 endColor = colors.levelColor(state.primary?.utilizationPct, brandColor)
             )
             val coverage = state.historyCoverage
             if (state.history.size >= 2) {
-                // 只標兩端:history 是依序排的值、不是依時間等距,標時刻刻度就是在說謊
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween

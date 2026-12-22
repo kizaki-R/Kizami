@@ -98,6 +98,18 @@ class BackupFileTest {
         """.trimIndent()
         val decoded = json.decodeFromString(BackupFile.serializer(), old)
         assertNull(decoded.settings!!.usageDisplay)
+        assertNull(decoded.settings!!.notifyReset)
+        assertNull(decoded.settings!!.notifyBilling)
+        assertNull(decoded.settings!!.keepAlive)
+    }
+
+    @Test
+    fun `reset, billing and keep alive switches round trip`() {
+        val file = sample().copy(
+            settings = sample().settings!!.copy(notifyReset = true, notifyBilling = false, keepAlive = false)
+        )
+        val decoded = json.decodeFromString(BackupFile.serializer(), json.encodeToString(BackupFile.serializer(), file))
+        assertEquals(file, decoded)
     }
 
     @Test

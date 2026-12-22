@@ -64,7 +64,8 @@ internal suspend fun loadWidgetData(context: Context, pinned: ProviderId? = null
     val snapshots = graph.usage.observeLatest().first()
     val states = graph.usage.observeStates().first()
     val now = Instant.now()
-    val pollInterval = Duration.ofMinutes(settings.syncInterval.minutes.toLong().coerceAtLeast(30))
+    // 跟 app 內同一個基準,同一個數字才不會一邊說舊了、一邊說沒舊;小工具重繪較少,再放寬到至少 30 分鐘
+    val pollInterval = maxOf(settings.freshnessBase, Duration.ofMinutes(30))
 
     // 小工具在 receiver / worker 裡跑,沒有 Activity 幫它套語言,所以自己包一次
     val localized = AppLanguageStore.wrap(context)
@@ -101,24 +102,6 @@ internal suspend fun loadWidgetData(context: Context, pinned: ProviderId? = null
         pinned = pinned,
         usageDisplay = settings.usageDisplay
     )
-}
-
-/**
- * 倒數只在同步時算一次,不做每分鐘刷新——widget 每分鐘更新會很耗電,
- * 而 WorkManager 最小週期本來就是 15 分鐘。
- * 所以措辭一律帶「約」,用字面化解精度問題。
- */
-internal fun formatCountdown(resetsAt: Instant?, now: Instant): String? {
-    if (resetsAt == null) return null
-    val left = Duration.between(now, resetsAt)
-    if (left.isNegative) return null
-    val minutes = left.toMinutes()
-    return when {
-        minutes < 15 -> "soon"
-        minutes < 60 -> "~${minutes}m"
-        minutes < 60 * 24 -> "${minutes / 60}h ${minutes % 60}m"
-        else -> "${left.toDays()}d"
-    }
 }
 
 private val WINDOW_ORDER = listOf(WindowType.FIVE_HOUR, WindowType.WEEKLY, WindowType.MONTHLY, WindowType.CREDIT)

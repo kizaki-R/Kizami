@@ -116,4 +116,18 @@ class HistorySeriesTest {
     fun `no points means no coverage claim`() {
         assertNull(historyCoverage(HistoryRange.DAY, null, now, poll))
     }
+
+    @Test
+    fun `points sit where they happened, so a gap in the data shows as a gap`() {
+        val times = listOf(24L, 23L, 6L, 0L).map { now.minus(Duration.ofHours(it)) }
+        val positions = historyPositions(times, Duration.ofHours(24), now)
+        listOf(0f, 1f / 24, 18f / 24, 1f).forEachIndexed { i, expected -> assertEquals(expected, positions[i], 0.001f) }
+    }
+
+    @Test
+    fun `positions stay on the axis for out of range times and a zero span`() {
+        val times = listOf(now.minus(Duration.ofDays(9)), now.plus(Duration.ofMinutes(5)))
+        assertEquals(listOf(0f, 1f), historyPositions(times, Duration.ofDays(7), now))
+        assertEquals(listOf(1f), historyPositions(listOf(now), Duration.ZERO, now))
+    }
 }

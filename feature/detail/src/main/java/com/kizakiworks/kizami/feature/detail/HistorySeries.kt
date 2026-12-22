@@ -53,3 +53,15 @@ fun historyCoverage(
     val threshold = range.duration.minus(pollInterval.multipliedBy(2))
     return span.takeIf { it < threshold }
 }
+
+/**
+ * 每一點在橫軸上的位置,0 = 軸的左端([span] 之前)、1 = 現在。
+ *
+ * 要照時間排而不是等距:手機關機或停用同步幾小時後,等距畫法會把那段空白藏起來,
+ * 看起來像用量突然跳了一段。
+ */
+fun historyPositions(times: List<Instant>, span: Duration, now: Instant): List<Float> {
+    val length = span.toMillis().coerceAtLeast(1L)
+    val start = now.minusMillis(length)
+    return times.map { (Duration.between(start, it).toMillis().toFloat() / length).coerceIn(0f, 1f) }
+}

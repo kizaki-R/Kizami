@@ -44,6 +44,9 @@ class BackupRepository(
                 theme = current.theme.name,
                 notify80 = current.notifyThreshold80,
                 notify95 = current.notifyThreshold95,
+                notifyReset = current.notifyReset,
+                notifyBilling = current.notifyBilling,
+                keepAlive = current.keepAliveService,
                 usageDisplay = current.usageDisplay.name,
                 ringMetric = current.ringMetric.name,
                 enabledProviders = current.enabledProviders.map { it.key },
@@ -173,6 +176,9 @@ class BackupRepository(
             // 舊備份沒有這個欄位(null)就不動現有設定;陌生的值經 fromStored 退回預設,不會讓匯入失敗
             dto.usageDisplay?.let { settings.setUsageDisplay(UsageDisplay.fromStored(it)) }
             dto.ringMetric?.let { settings.setRingMetric(RingMetric.fromStored(it)) }
+            dto.notifyReset?.let { settings.setNotifyReset(it) }
+            dto.notifyBilling?.let { settings.setNotifyBilling(it) }
+            dto.keepAlive?.let { settings.setKeepAlive(it) }
         }
 
         return ImportResult.Success(
@@ -217,7 +223,10 @@ internal data class SettingsDto(
     @SerialName("provider_order") val providerOrder: List<String>,
     /** 較晚加入的欄位:一定要有預設值,舊備份檔(沒有這個 key)才讀得進來。 */
     @SerialName("usage_display") val usageDisplay: String? = null,
-    @SerialName("ring_metric") val ringMetric: String? = null
+    @SerialName("ring_metric") val ringMetric: String? = null,
+    @SerialName("notify_reset") val notifyReset: Boolean? = null,
+    @SerialName("notify_billing") val notifyBilling: Boolean? = null,
+    @SerialName("keep_alive") val keepAlive: Boolean? = null
 )
 
 @Serializable

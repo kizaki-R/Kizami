@@ -41,6 +41,8 @@ data class DetailUiState(
     val windows: List<UsageSnapshot> = emptyList(),
     val primary: UsageSnapshot? = null,
     val history: List<Float> = emptyList(),
+    /** [history] 每一點在時間軸上的位置,見 [historyPositions]。 */
+    val historyPositions: List<Float> = emptyList(),
     /** 歷史線目前畫的是哪個窗口(依範圍切換,見 [selectHistoryWindowKey]);標示給使用者看。 */
     val historyWindow: UsageSnapshot? = null,
     /** 歷史實際涵蓋的長度;null = 資料充足,照範圍名稱標示。見 [historyCoverage]。 */
@@ -111,6 +113,8 @@ class DetailViewModel(
                 val points = history
                     .filter { historyKey == null || it.windowKey == historyKey }
                     .mapNotNull { s -> s.utilizationPct?.let { s.fetchedAt to it } }
+                val at = now()
+                val coverage = historyCoverage(selected, points.minOfOrNull { it.first }, at, poll)
                 DetailUiState(
                     provider = provider,
                     loading = false,
@@ -118,13 +122,9 @@ class DetailViewModel(
                     windows = own.sortedBy { it.windowType.ordinal },
                     primary = primary,
                     history = points.map { it.second },
+                    historyPositions = historyPositions(points.map { it.first }, coverage ?: selected.duration, at),
                     historyWindow = own.firstOrNull { it.windowKey == historyKey },
-                    historyCoverage = historyCoverage(
-                        selected,
-                        points.minOfOrNull { it.first },
-                        now(),
-                        poll
-                    ),
+                    historyCoverage = coverage,
                     range = selected,
                     state = states[provider] ?: ProviderState(provider),
                     tier = tier,

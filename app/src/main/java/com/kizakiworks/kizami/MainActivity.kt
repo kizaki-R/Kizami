@@ -66,7 +66,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // 旋轉重建時 intent 還是同一個,導覽堆疊也已經還原;再處理一次會多疊一頁詳情
-        if (savedInstanceState == null) pendingProvider = intent.providerFromDeepLink()
+        // 從「最近使用」重開也一樣:帶進來的是上次點小工具的舊 intent,不是使用者現在要去那一頁
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromRecents) pendingProvider = intent.providerFromDeepLink()
         language = AppLanguageStore.effective(this)
 
         val graph = DataGraph.get(this)
