@@ -22,8 +22,8 @@ android {
         applicationId = "com.kizakiworks.kizami"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         resourceConfigurations += listOf("en", "zh-rTW")
     }
 
