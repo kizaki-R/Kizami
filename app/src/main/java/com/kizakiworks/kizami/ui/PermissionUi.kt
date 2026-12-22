@@ -83,12 +83,12 @@ object PermissionStatus {
     }
 
     /** 手機品牌。中國品牌的系統還會另外管「自動啟動 / 背景活動」,Android 本身偵測不到它們的狀態。 */
-    enum class Oem { HONOR_HUAWEI, XIAOMI, OPPO_ONEPLUS, VIVO, SAMSUNG, OTHER }
+    enum class Oem { HONOR, XIAOMI, OPPO_ONEPLUS, VIVO, SAMSUNG, OTHER }
 
     fun oem(): Oem {
         val maker = Build.MANUFACTURER.lowercase()
         return when {
-            "honor" in maker || "huawei" in maker -> Oem.HONOR_HUAWEI
+            "honor" in maker -> Oem.HONOR
             "xiaomi" in maker || "redmi" in maker || "poco" in maker -> Oem.XIAOMI
             "oppo" in maker || "oneplus" in maker || "realme" in maker -> Oem.OPPO_ONEPLUS
             "vivo" in maker || "iqoo" in maker -> Oem.VIVO
@@ -106,8 +106,9 @@ object PermissionStatus {
      */
     fun openVendorBackgroundSettings(context: Context) {
         val candidates: List<Pair<String, String>> = when (oem()) {
-            Oem.HONOR_HUAWEI -> listOf(
+            Oem.HONOR -> listOf(
                 "com.hihonor.systemmanager" to "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+                // 早期榮耀還沒獨立時的系統管家沿用這個套件名,拿掉的話舊機的按鈕會跳不到啟動管理
                 "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
                 "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity"
             )
@@ -308,7 +309,7 @@ private fun VendorBackgroundCard(oem: PermissionStatus.Oem) {
     val typography = GaugeTheme.typography
     val steps = stringResource(
         when (oem) {
-            PermissionStatus.Oem.HONOR_HUAWEI -> R.string.perm_vendor_steps_honor
+            PermissionStatus.Oem.HONOR -> R.string.perm_vendor_steps_honor
             PermissionStatus.Oem.XIAOMI -> R.string.perm_vendor_steps_xiaomi
             PermissionStatus.Oem.OPPO_ONEPLUS -> R.string.perm_vendor_steps_oppo
             else -> R.string.perm_vendor_steps_generic
