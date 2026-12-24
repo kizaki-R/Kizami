@@ -2,7 +2,9 @@
   <img src="./assets/banner-en.png" alt="Kizami banner" width="100%" />
 </p>
 
-<p align="center"><a href="https://www.youtube.com/watch?v=a8hQEq987aA">Watch the promo on YouTube</a> (49 seconds, English subtitles)</p>
+https://github.com/user-attachments/assets/211213f1-f46c-4f29-ad1b-b19436ef2a2e
+
+<p align="center">On-screen text is in Chinese. <a href="https://www.youtube.com/watch?v=a8hQEq987aA">Watch in 1080p with English subtitles on YouTube</a>.</p>
 
 [![CI](https://github.com/kizaki-R/Kizami/actions/workflows/ci.yml/badge.svg)](https://github.com/kizaki-R/Kizami/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
