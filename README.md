@@ -2,6 +2,8 @@
   <img src="./assets/banner-en.png" alt="Kizami banner" width="100%" />
 </p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=a8hQEq987aA">Watch the promo on YouTube</a> (49 seconds, English subtitles)</p>
+
 [![CI](https://github.com/kizaki-R/Kizami/actions/workflows/ci.yml/badge.svg)](https://github.com/kizaki-R/Kizami/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)](#build-from-source)
