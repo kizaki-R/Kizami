@@ -4,6 +4,8 @@
 
 https://github.com/user-attachments/assets/211213f1-f46c-4f29-ad1b-b19436ef2a2e
 
+<p align="center"><a href="https://www.youtube.com/watch?v=a8hQEq987aA">在 YouTube 看 1080p 版</a></p>
+
 [![CI](https://github.com/kizaki-R/Kizami/actions/workflows/ci.yml/badge.svg)](https://github.com/kizaki-R/Kizami/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)](#從原始碼建置)
